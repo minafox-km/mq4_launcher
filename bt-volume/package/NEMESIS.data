@@ -1,0 +1,58 @@
+[nemesis]
+version=1.2
+id=km.bt-car-volume
+name=블루투스 차 음량
+favicon=files/icon.png
+type=application,service
+package-version=1.5.5
+changelog="설정 표시가 없어져도 차 음량만 쓰고, 끈 뒤 재시작이 필요하면 알림"
+short-desc="Bluetooth music: the car's volume only, not the phone's"
+detailed-desc="차에서 볼륨을 돌려도 폰 음량은 그대로 두고 차 음량만 바꿉니다. HMG-API가 필요 없습니다. 순정 파일은 바꾸지 않고, 설치하거나 켠 뒤에는 재시작해야 폰에도 적용됩니다. 실행 중인 블루투스 앱의 메모리만 바꿉니다."
+os=any
+models=any
+depends="!hmgapi.km-bt-carvolume"
+postinstall=scripts/post.sh
+preuninstall=scripts/preun.sh
+postuninstall=scripts/postun.sh
+
+[app.0]
+kind=sh
+path=bin/toggle.sh
+uid=root
+
+[service.0]
+name=btvol
+kind=sh
+path=svc/btvol.sh
+uid=root
+mode=restart
+
+[settings]
+changed=scripts/changed.sh
+read=scripts/read.sh
+
+[setting.0]
+key=on
+type=checkbox
+title=차 음량만 조절
+summary=끄면 순정처럼 폰 음량과 함께 움직입니다. 다시 켠 뒤에는 재시작하세요.
+default=1
+
+[setting.1]
+key=hide
+type=checkbox
+title=폰 게이지 끄기 시험
+summary=보통은 꺼 두세요. 켜면 소리 크기가 폰 음량을 따라갈 수 있습니다. 바꾼 뒤 재시작하세요.
+default=0
+
+[setting.2]
+key=state
+type=info
+title=차 음량
+summary=확인 전
+
+[setting.3]
+key=phone
+type=info
+title=폰이 보내는 소리
+summary=확인 전

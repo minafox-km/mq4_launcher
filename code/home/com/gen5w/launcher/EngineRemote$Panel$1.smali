@@ -1,0 +1,48 @@
+.class Lcom/gen5w/launcher/EngineRemote$Panel$1;
+.super Ljava/lang/Object;
+.source "EngineRemote.java"
+
+# interfaces
+.implements Landroid/view/View$OnClickListener;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lcom/gen5w/launcher/EngineRemote$Panel;-><init>(Landroid/content/Context;ILjava/lang/Runnable;)V
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x0
+    name = null
+.end annotation
+
+
+# instance fields
+.field final synthetic this$0:Lcom/gen5w/launcher/EngineRemote$Panel;
+
+
+# direct methods
+.method constructor <init>(Lcom/gen5w/launcher/EngineRemote$Panel;)V
+    .registers 2
+
+    .line 110
+    iput-object p1, p0, Lcom/gen5w/launcher/EngineRemote$Panel$1;->this$0:Lcom/gen5w/launcher/EngineRemote$Panel;
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public onClick(Landroid/view/View;)V
+    .registers 2
+
+    .line 113
+    iget-object p1, p0, Lcom/gen5w/launcher/EngineRemote$Panel$1;->this$0:Lcom/gen5w/launcher/EngineRemote$Panel;
+
+    # invokes: Lcom/gen5w/launcher/EngineRemote$Panel;->close()V
+    invoke-static {p1}, Lcom/gen5w/launcher/EngineRemote$Panel;->access$000(Lcom/gen5w/launcher/EngineRemote$Panel;)V
+
+    return-void
+.end method

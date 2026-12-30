@@ -1,0 +1,15 @@
+[nemesis]
+version=1.1
+type=list
+
+[package.0]
+path=packages/km.mq4-launcher-0.zip
+name=MQ4 홈런처 0
+short-desc="홈 화면 3페이지, 열별 위젯, OBD 정보, 설정"
+published=2026-12-30
+
+[package.1]
+path=packages/km.bt-car-volume-0.zip
+name=블루투스 차 음량 0
+short-desc="블루투스 음악을 차 음량만으로 조절"
+published=2026-12-30
