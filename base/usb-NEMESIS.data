@@ -9,6 +9,18 @@ short-desc="홈 화면 3페이지, 열별 위젯, OBD 정보, 설정"
 published=2026-12-30
 
 [package.1]
+path=packages/km.mq4-side-0.zip
+name=MQ4 사이드 패널 0
+short-desc="화면을 나눴을 때 오른쪽 칸에 지도, 음악, 시계·게이지, 차량 제어"
+published=2026-12-30
+
+[package.2]
+path=packages/km.mq4-obd-0.zip
+name=MQ4 OBD 0
+short-desc="블루투스 OBD2 어댑터의 값을 차량 정보 화면에 보여 줌"
+published=2026-12-30
+
+[package.3]
 path=packages/km.bt-car-volume-0.zip
 name=블루투스 차 음량 0
 short-desc="블루투스 음악을 차 음량만으로 조절"

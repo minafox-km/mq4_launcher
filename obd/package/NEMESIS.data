@@ -1,0 +1,29 @@
+[nemesis]
+version=1.2
+id=km.mq4-obd
+name=MQ4 OBD
+favicon=files/icon.png
+type=application,service
+package-version=1.0.0
+changelog="첫 공개판"
+short-desc="블루투스 OBD2 어댑터의 값을 홈런처 차량 정보 화면에 보여 줌"
+detailed-desc="ELM327 방식의 블루투스 OBD2 어댑터로 엔진, 하이브리드 배터리, 변속기, 타이어 값을 읽어 MQ4 홈런처에 넘겨줍니다. 읽기만 하고, 고장코드는 홈런처에서 확인을 누를 때만 지웁니다. 쏘렌토 MQ4 하이브리드용입니다."
+os="any"
+models="any"
+depends="!km.mq4-odb-widget,!palisade.aawidget"
+postinstall=scripts/post.sh
+preuninstall=scripts/preun.sh
+
+[app.0]
+kind=apk
+path=app/KmObd.apk
+package=km.obd
+component=km.obd/km.obd.Screen
+uid=root
+
+[service.0]
+name=mq4-obd
+kind=sh
+path=svc/obd.sh
+uid=root
+mode=restart

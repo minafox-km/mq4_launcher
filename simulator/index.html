@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MQ4 홈런처 공개용 2.9.73 시뮬레이터</title>
+<meta name="claude:search" content="차량용 홈 화면을 웹에서 눌러 보는 시뮬레이터. 옆으로 밀면 큰 시계와 차 그림이 있는 첫 화면, 위젯 세 열이 있는 홈, OBD 정보가 이어지고, 홈에서 위아래로 밀면 위젯이 바뀐다. 설정에서 열마다 위젯을 고르고 지도와 OBD 화면 배치를 바꿀 수 있다. 어두운 대시보드 안에 가로로 긴 차량 화면이 들어 있는 모습. 홈런처 에뮬레이터, 카 런처 데모.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#101216;--panel:#191c22;--line:#2c3139;--ink:#f1f4f7;--dim:#a9b2bd;--on:#e2e8f0;--onink:#0b1220;--red:#ff5a4e;--sky:#38bdf8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.wrap{max-width:1560px;margin:auto;padding:0 clamp(12px,2.4vw,36px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding-block:10px}
+h1{font-size:clamp(20px,2vw,26px);line-height:1.15;margin:0;font-weight:700;letter-spacing:-.02em}
+header p{margin:2px 0 0;color:var(--dim);font-size:14px}
+.big{height:40px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:500;white-space:nowrap;flex:none}
+/* the car: gloss bezel in a black dashboard with one satin line */
+.dash{background:linear-gradient(#24272d,#15171b 30%,#0d0f12);border-block:1px solid #30353d;padding-block:clamp(10px,2vw,30px) clamp(12px,2.2vw,34px);position:relative}
+.dash::after{content:'';position:absolute;inset:auto 0 clamp(4px,.7vw,11px);height:4px;background:linear-gradient(#4b525b,#e6eaee 45%,#7a838d 70%,#2b3037)}
+.bezel{background:#050608;border-radius:clamp(10px,1.8vw,28px);padding:clamp(6px,1.1vw,18px);box-shadow:0 0 0 1.5px #7f8893,0 18px 40px #000a}
+#fit{position:relative;overflow:hidden;border-radius:4px;aspect-ratio:1920/720;background:#000}
+body.full{overflow:hidden}
+body.full .bezel{position:fixed;inset:0;z-index:50;border-radius:0;padding:0;box-shadow:none;display:grid;place-items:center;background:#000}
+body.full #fit{aspect-ratio:auto;border-radius:0}
+#exit{display:none}
+
+body.full #exit{display:block;position:fixed;z-index:60;right:12px;bottom:12px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #fff5;background:#000b}
+body.full.rot #exit{right:auto;left:12px}
+
+@font-face{font-family:KmClock;src:url(data:font/ttf;base64,AAEAAAAOAIAAAwBgR0RFRgAPAC4AABdYAAAAFEdQT1MuZiarAAAXbAAAAPpHU1VCQnNR8wAAGGgAAAE0T1MvMlMLh6kAAAFoAAAAYGNtYXABfiMkAAACiAAAAFRnYXNwAAAAEAAAF1AAAAAIZ2x5ZkM7H0IAAANAAAAR7GhlYWQQ5rECAAAA7AAAADZoaGVhBaYDFgAAASQAAAAkaG10eESBBxUAAAHIAAAAwGxvY2GGAYFWAAAC3AAAAGJtYXhwAEEBDwAAAUgAAAAgbmFtZStBR/AAABUsAAACBHBvc3T/uAAyAAAXMAAAACAAAQAAAAFocj5dC7RfDzz1AAcD6AAAAADYB/yXAAAAANgIB7H9rf8vBA4ENQAAAAcAAgAAAAAAAAABAAAD6P84AAAELP2t/4EEDgABAAAAAAAAAAAAAAAAAAAAMAABAAAAMABxAAUAmQAHAAEAAAAAAAAAAAAAAAAABAAEAAQBwQEsAAQAAAKKAlgAAABLAooCWAAAAV4AMgEuAAAAAAQGAAAAAAAAAAAAAwAAAAAAAAAAAAAAAFRSQlkAwAAtIhID6P84AAAEQQEFAAAAAQAAAAAB+AK8AAAAIAADAW0AAAH3AEMBKwAmAc0ANAHHADAB0wAnAcYAQQHIAEEBmwAhAdMAPgHIADAB1gA6AdYASgHWADgB1gAzAdYAKAHWAEYB1gBFAdYANAHWAD4B1gA1ASIAIQCiABcBGAAeASIAIQEcABYBCQAcARUAJAD0AAwBGgAiARUAGgEiACEAogAXARgAHgEiACEBHAAWAQkAHAEVACQA9AAMARoAIgEVABoBBwBRAV4AJgKCACYCggAmAdkAJgFyABwAAP+YAAAAAgAAAAMAAAAUAAMAAQAAABQABABAAAAADAAIAAIABAAtADkAOgCwIhL//wAAAC0AMAA6ALAiEv////3/0f/v/37eGwABAAAAAAAAAAAAAAAAAAAAAAArAFAAiwDgAR0BdQHJAfECZAK4AuMDBgM+A5gD1QQqBH0EpgUYBWsFlAW3Be4GPgZ6BsMHFgc+B7EIBwgQCBkIIggrCDQIPQhGCE8IWAhhCG4IggiXCJ8ItAjgCPYAAAACAEP/9gGzAsUADQAbAAAWJjURNDYzMhYVERQGIzY2NRE0JiMiBhURFBYzp2RkU1NmZlM8SEg8O0dHOwplVAFeU2VlU/6iVGUwSTwBZjxJSTz+mjxJAAEAJgAAANcCvAAXAAASMzMyFREUIyMiNRE0Jg8CIicnNTQ3N6IHJAoKIQoDAmcEBgIEBnACvAr9WAoKAnACAgEsAQgXAggDPQAAAQA0AAABnwLEACoAADYWMyEyFRUUIyEiNTU0NzY3NjU0JiMiBhcVFCMjIjU1NjYzMhYVFAcGBwd3AgIBGgoK/qoKBGhhUEE1ND8BCiIKAV5KTV5UNnAWMgMKGwoKHQYHk5B2SzhFRTgiCgomTFxfTVh9UKAfAAEAMP/4AYYCvAA8AAAAFRQHBiMiJicmNTQzMzIVFBcWFjMyNzY1NCcmIyIHBiMiJycmNzc2JiMhIjU1NDMhMhUVFAcHBhYzFhYXAYYNInxBVg0HCiEKBQo7LFUYCxAbTRAJAgQFAxAFBJ8BAgL+/goKAT4KBJYBAgIwRBEBHEo9KHVHPSIoCgohHC40VCczQSpKBAEEEQcH4AEEChsKCh4IBdYBBAEyLQAAAQAnAAABpwK8AC4AACQVFRQjIyIVFRQjIyI1NTQjISI1NTQ3EzYzMzIWBwMGFjMzMjU1NDMzMhUVFDMzAacKJAQKIQoE/vUKArYDCCMFBQKxAQIC1QQKIQoEJPQKHAoEtgoKtgQKGQcFAcEIBwX+SQIDBKgKCqgEAAABAEH/+AGXArwAPgAAABUUBwYGIyImJyYmJzQzMzIXFhcWFjMyNjc2NTQnJiYjIgYHBiMjIjURNDMhMhUVFCMjIhUDFBY3NjYzMhYXAZcIDlZAQVUOAQQBCiEKAQICCTotLDsJBwgJOiwrPAwBCiIKCgEqCgr7BAEDAhQ/JzpPDgEPOjYiQEVHPwYSCwoKEAcvNDUvGjAoKywtKCUJCgF9CgobCgT+9QIBAhkbOjcAAAIAQf/4AZgCxAAoADwAAAAVFAcGBiMiJicmNRE0NjMyFhUVFCMjIjU1NCYjIgYVFRQyNzY2MzIXBjU0JyYmIyIGBwYVFBcWFjMyNjcBmAgPUkE+UxAMXUxIWQohCjwwM0EDAhQ9JncjKQkKOSsrOQoIBgo5LSs8CgEVQDgfQUVBPCg3AUNPXl1MCwoKCTdERTqhAwIfH3iSLzYeKjAxLB01LCAuNDQxAAEAIQAAAYYCvAAbAAAyNxM2JiMjIhUVFCMjIjU1NDMhMhUVFAcDBiMjfwPLAQMC9gQKGgoKAVEKAsoDCSQLAn0CAwQrCgpUCgofBAj9gQgAAwA+//gBlQLFACcAOwBNAAAAFRQHBgYjIiYnJjU0NzY3NicmJyY1NDc2NjMyFhcWFRQHBgcGFxYXJBcWFjMyNjc2NTQnJiYjIgYHBhUSNTQnJiMiBwYVFBcWFjMyNjcBlRYUTTU0ThQVExYvBQUlFBsZFEsvMUkVGRsVJAUFLhb+9RUOMR8hMg4SEg4yIiAyDxHqDxxMSxwPEQ4zJCQ0DgEAPj8uLTAyLi09Oy4xFwMDEyEsOzkqJSkoJSo7PCkiEgMCFzC1IhobHRshLS0eGx4gHB8q/n80MiZFRSQ0NCUhIyMhAAACADD/+AGIAsQAKAA8AAAlFAYjIiY1NTQzMzIVFRQWMzI2NTU0IgcGBiMiJyY1NDc2NjMyFhcWFQY2NzY1NCcmJiMiBgcGFRQXFhYzAYheTEdaCiEKPS80QAMCFD0mdyMMCQ9SQT5TDwx/OAsHBgk6LSs7CgcKCjkrpU9eXUwLCgoJN0RFOqEDAh8feCRANSJBRUE8JDuwMSwfMy0fLTU0MR8rMyEqMAACADr/9gGcAsUADQAbAAAWJjURNDYzMhYVERQGIzY2NRE0JiMiBhURFBYzmmBgUFBiYlA5REQ5N0RENwplVAFeU2VlU/6iVGUwSTwBZjxJSjv+mjxJAAEASgAAAT8CvAAWAAAAMzMyFREUIyMiNRE0Jg8CIjU1NDc3AQgIJQoKIQoDArAEBwiyArwK/VgKCgJxAgIBPAEJIAgDRQABADgAAAGlAsQAKAAANjMhMhUVFCMhIjU1NDc2NzY1NCYjIgYXFRQjIyI1NTY2MzIWFRQHBgd6BQEcCgr+qAoEal9SQjU0QAEKIgoBX0pNX1VKcy8KGwoKHQYHlY14SjhFRTgiCgomTFxgTFp7bqEAAQAz//gBkQK8AD8AAAAVFAcGBiMiJicmJzQzMzIVFhcWFjMyNjc2NTQnJiYjIgcGIyInJyY3NzYmIyEiNTU0MyEyFRUUBwcGFjMyFhcBkQ0QUz9BVw4HAgohCgIFCjwtKjgNCxAONScPDAIDBAUQBgWhAgIC/voKCgFDCgSZAgMDMkYQARlHOyc6PkU9HDAKCioULjMqKSQ3QykkJQYBBRIGCOACAwobCgofCAXWAgMyLQAAAQAoAAABqAK8AC4AACQVFRQjIyIVFRQjIyI1NTQjISI1NTQ3EzYzMzIWBwMGFjMzMjU1NDMzMhUVFDMzAagKJAQKIAoE/vQKArgDCCIFBQKyAQIC1gQKIAoEJPQKHAoEtgoKtgQKGQcFAcEIBwX+SQIDBKgKCqgEAAABAEb/+AGjArwAPAAAABUUBwYGIyImJyYnNDMzMhcXFhYzMjY3NjU0JyYmIyIGBwYjIyI1ETQzITIVFRQjISIVAxQWNzY2MzIWFwGjCA5XQ0JXDgQCCiIJAQQKOy4tPAsGCAk7Li0+CwEKIgoKATAKCv7/BAEDAhRBKD1TDQENODQiQEdHPw8UCgkZLzM0LhsxMCMsLSklCQoBfgoKGwoE/vMCAgIaHT87AAIARf/4AaMCxAAnADsAAAAVFAcGBiMiJicmNRE0NjMyFhUVFCMjIjU1NCYjIgYVFRQWNzYzMhcGNTQnJiYjIgYHBhUUFxYWMzI2NwGjCA5VQ0FXDwlgTUlbCiEKPzA0RAMCJ1Z8ISsJCTstLjsKBwYJPS4sPgoBDzszIEJHRUAoLwFDTl9dTAsKCgk3REY5pgMBAkN+gycuJCoyMy0dMS4eLTY0MgABADQAAAGwArwAGwAAMjcTNiYjISIVFRQjIyI1NTQzITIVFRQHAwYjI5kD2QECAv7zBAoZCgoBaAoC2gMJJAsCfQIDBCsKClQKCh8ECP2BCAAAAwA+//gBmALFACcAOgBNAAAkFRQHBgYjIiYnJjU0NzY3NicmJyY1NDc2NjMyFhcWFRQHBgcGFxYXJBcWFjMyNjc2NTQnJiMiBgcGFRI1NCcmJiMiBwYVFBcWFjMyNjcBmBYVTTU1ThUVFBQwBQUjFRwYFkswMEkWGhsTJQUFLRX+8xUPMSAgMw8TEh9FIjMOEewODTYmTRwPEg40JCQ0Dv89Py4sMTEvLzs4Mi8YAwMRIik+PCglKSclKzs9KR8UAwIXL7MiGRweGiQqLB86Hx0fK/6ANDIlIiRHIjQzJyAjIyEAAgA1//gBkQLEACcAOwAAJRQGIyImNTU0MzMyFRUUFjMyNjU1NCYHBiMiJyY1NDc2NjMyFhcWFQY2NzY1NCcmJiMiBgcGFRQXFhYzAZFfTUhbCiEKPjA0QgMCJlV7IQoID1NDQVYPCIA6CgcGCDwuLD0KBgkKOiylT15dTAsKCgk3REU6pQMBAkJ/HUA0H0JHRUAhNrAyLhk1LR8tNjQzIiYvIiwxAAIAIf/4AQQBqAANABsAABYmNTU0NjMyFhUVFAYjNjY1NTQmIyIGFRUUFjNfPj4zND4+NCIoKCIgKSkgCD40zTM+PjPNND4kKSLSIikpItIiKQABABcAAAB5AaQAFgAAEjMzMhURFCMjIjURNCYPAiI1NTQ3N04IGQoKFQoDASoEBwgrAaQK/nAKCgFtAgMBCgEJDAgDEgAAAQAeAAAA/gGpACgAADI1NTQ3Njc2NTQmIyIGFxUUIyMiNTU2NjMyFhUUBwYHBjMzMhUVFCMjHgQ3QS8kHh0kAQoVCgE6LjA7Ly8+AgWbCgrMChIGB0leQywgJiYgEQoKFC84OjA0SEZVBQoPCgABACH/+QD5AaIAOgAANhUUBwYjIiYnJjU0MzMyFRcWFjMyNzY1NCcmIyIHBiMiJycmNzc2JiMjIjU1NDMzMhUVFAcHBhYzFhf5DBhJKDYJBAoUCgMFIhkpEgoKDywFCAIEBQMJBgVbAgICkwoKvwoEUwICAjUXqCspG0AuJhAVCgobGx8mGyEmFyoCAQQKBgh7AgMKDwoKEggFcQIDBDsAAQAWAAABAgGkAC4AACQVFRQjIyIVFRQjIyI1NTQjIyI1NTQ3EzYzMzIWBwcGFjMzMjU1NDMzMhUVFDMzAQIKEAQKFAoEmAoCaQMIFgUFAmUBAgJwBAoUCgQQmAoRCgRlCgplBAoQBwUBAwgHBfsCAwRaCgpaBAAAAQAc//gA8QGhADYAADYVFAcGIyImJyYnNDMzMhUXFhYzMjc2NTQnJiMiBwYjIyI1NTQzMzIVFRQjIyIVBxQWNzYzMhfxDBpFKDUJAQMKFAoDBSEZKxAICBAqMQ8DCBYKCrQKCpEEAQMCGSw9GastKR1AKycIFgoKFRodLBgeHhgqJwkK3woKDwoEjgICAhg6AAACACT/+AD6AaYAKAA8AAA2FRQHBgYjIiYnJjU1NDYzMhYVFRQjIyI1NTQmIyIGFRUUFjc2MzIWFwY1NCcmJiMiBgcGFRQXFhYzMjY3+gkLMyQmMwsHOjErOAoUCiIZHiUDAhgsIS8KHQYHHxcYHwYFBAYgGBcfB6cpKBogJCgkGSC+Mjk4LwQKCgIeJyghVgIBAiAiHmEdIBMXGRoXESEeERgbGhYAAQAMAAAA6AGkABsAADI3EzYmIyMiFRUUIyMiNTU0MzMyFRUUBwMGIyNDA3YBAwKGBAoOCgrICgJ2AwkWCwFxAgMEIAoKPQoKEwQI/o0IAAADACL/+AD4AacAJwA7AE8AADYXFhcWFRQHBgYjIiYnJjU0NzY3NicmJyY1NDc2NjMyFhcWFRQHBgcmFxYWMzI2NzY1NCcmJiMiBgcGFRYmNTU0JiMiBgcGFRQXFhYzMjY3wgQiCgUFCTcmJTQLBgYKIQQEIQoGBgs0JSY1CwYGCiJ9AwUhGhoiBQICBiIZGiEFA4YBJB4aIQUCAgQjGRoiBdwDEyYTGxoSIysqJBQZFhcmEwMDFCMSExQSIiQmIRMSERQkE1EOGB0dGAcPDgkZHB0ZFQHZEwMOISkgGwsSEwsaISAbAAIAGv/4APABpgApAD0AABIVFRQGIyImNTU0MzMyFRUUFjMyNjU1NCYHBgYjIiYnJjU0NzY2MzIWFwY2NzY1NCcmJiMiBgcGFRQXFhYz8DowLDgKFAojGR4kAwIMJBQhLwoLCgsyJSUzC0wgBgUFBSAYFyAGBgYGIBcBRiW+MTo5LgQKCgIeJyghVQIBAg8QIh4dKCkYICQnJJ0aFxAhIBAXGxkXEx8fFBYZAP//ACEBFAEEAsQABwAVAAABHP//ABcBGAB5ArwABwAWAAABGP//AB4BGwD+AsQABwAXAAABG///ACEBFgD5Ar8ABwAYAAABHf//ABYBGAECArwABwAZAAABGP//ABwBEQDxAroABwAaAAABGf//ACQBFQD6AsMABwAbAAABHf//AAwBGADoArwABwAcAAABGP//ACIBFAD4AsMABwAdAAABHP//ABoBFADwAsIABwAeAAABHP//AFEACwC1AcEAJwAvALn/AAAHAC8Auf2uAAEAJgEjATgBUgALAAASNTU0MzMyFRUUIyMmCv4KCv4BIwobCgobCgABACYBAwJcATIACwAAEjU1NDMhMhUVFCMhJgoCIgoK/d4BAwobCgobCv//ACYBGwJcAUoABgArABgAAQAmAScBswFUAAsAABI1NTQzITIVFRQjISYKAXkKCv6HAScKGQoKGQoAAgAcAe0BVgMoAA8AGwAAEiYmNTQ2NjMyFhYVFAYGIzY2NTQmIyIGFRQWM45IKipIKytIKipIKzFERDExREQxAe0qSCssSCoqSCwrSConRDIyRUUyMUUAAAH/mAJd//wCwQALAAACJjU0NjMyFhUUBiNMHBwWFhwcFgJdHBYWHBwWFhwAAAAIAGYAAwABBAkAAACSAAAAAwABBAkAAQA2AJIAAwABBAkAAgAOAMgAAwABBAkAAwBIANYAAwABBAkABAA2AJIAAwABBAkABQAaAR4AAwABBAkABgAyATgAAwABBAkADgA0AWoAQwBvAHAAeQByAGkAZwBoAHQAIAAyADAAMQA3ACAAVABoAGUAIABCAGEAcgBsAG8AdwAgAFAAcgBvAGoAZQBjAHQAIABBAHUAdABoAG8AcgBzACAAKABoAHQAdABwAHMAOgAvAC8AZwBpAHQAaAB1AGIALgBjAG8AbQAvAGoAcAB0AC8AYgBhAHIAbABvAHcAKQBCAGEAcgBsAG8AdwAgAFMAZQBtAGkAIABDAG8AbgBkAGUAbgBzAGUAZAAgAEwAaQBnAGgAdABSAGUAZwB1AGwAYQByADEALgA0ADAAOAA7AFQAUgBCAFkAOwBCAGEAcgBsAG8AdwBTAGUAbQBpAEMAbwBuAGQAZQBuAHMAZQBkAC0ATABpAGcAaAB0AFYAZQByAHMAaQBvAG4AIAAxAC4ANAAwADgAQgBhAHIAbABvAHcAUwBlAG0AaQBDAG8AbgBkAGUAbgBzAGUAZAAtAEwAaQBnAGgAdABoAHQAdABwADoALwAvAHMAYwByAGkAcAB0AHMALgBzAGkAbAAuAG8AcgBnAC8ATwBGAEwAAwAAAAAAAP+1ADIAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAH//wAPAAEAAAAMAAAAAAAAAAEALAABAAIAAQAAAAoAJAA0AAJERkxUAA5sYXRuAA4ABAAAAAD//wABAAAAAWtlcm4ACAAAAAIAAAABAAIABgCGAAIACAABAAgAAQAgAAQAAAALADAANgBAAFoASgBUAFoAYABmAGwAcgACAAIAAQAKAAAAFwAXAAoAAQAC//AAAgAC//UAAwAAAAIAAv/kAAT//gACAAL/vAAI/+EAAQAC/+QAAQAC/+UAAQAC//0AAQAC/9sAAQAC/+IAAQAY//8AAgAIAAEACAACABgABAAAAB4AIgABAAQAAAAA//YAAAABAAEAKgACAAAAAgADAAgACAACACkAKQADACoAKgABAAAAAQAAAAoALgB6AAJERkxUAA5sYXRuAA4ABAAAAAD//wAGAAAAAQACAAMABAAFAAZkbm9tACZmcmFjACxsaWdhADRudW1yADpwbnVtAEB0bnVtAEYAAAABAAEAAAACAAIAAwAAAAEABgAAAAEAAAAAAAEABAAAAAEABQAIACAAEgAgAC4AUgBqAIIAogABAAAAAQAIAAEAXgAUAAEAAAABAAgAAQBQAB4ABgAAAAEACAADAAEAEgABAHoAAAABAAAABwACAAEAFQAeAAAAAQAAAAEACAABAAb/9gACAAEACwAUAAAAAQAAAAEACAABAAYACgACAAEAAQAKAAAABAAAAAEACAABABIAAQAIAAEABAAsAAIAKgABAAEAKgABAAAAAQAIAAEABv/2AAIAAQAfACgAAA==)}
+/* ---- the launcher, 1920 x 720, the numbers of layout.json ---- */
+#s{position:absolute;left:0;top:0;width:1920px;height:720px;transform-origin:0 0;overflow:hidden;user-select:none;-webkit-user-select:none;font-family:'Noto Sans KR',sans-serif;line-height:1.2;
+ --t:#f8fafc;--m:#c9d1d9;--card:#ffffff14;--edge:#ffffff1c;--tile:#ffffff13;--te:#ffffff12;--bar:#050609a8;--be:#ffffff12;--trk:#ffffff24;--off:#9ca7b3;--sh:0 12px 34px #0006;color:var(--t);background-size:cover}
+#s.day{--t:#1e252d;--m:#4a5662;--card:#ffffffd8;--edge:#ffffffb3;--tile:#0f172a0e;--te:#0f172a0f;--bar:#ffffffd9;--be:#0f172a14;--trk:#1e252d24;--off:#6b7683;--sh:0 12px 34px #0f2a3324}
+#s *{position:absolute}
+#s button{border:0;background:none;padding:0;color:inherit;transition:transform .12s;touch-action:none}
+#s button:active{transform:scale(.95)}
+#s :focus-visible{outline-width:4px}
+.card,.pillb{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--edge),var(--sh)}
+.card{top:63px;width:622px;height:598px;border-radius:28px}
+#s .pillb{top:9px;white-space:nowrap;height:44px;border-radius:22px;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px}
+#s .pillb *{position:static}#s .topb{top:3px;width:50px;height:56px;padding:0;border:0;background:none;box-shadow:none}#s .topb i{position:absolute;left:7px;top:10px;width:36px;height:36px}#s .topb:active{transform:scale(.94)}#s #sta{position:absolute;left:1590px;top:3px;width:250px;height:56px;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;color:#f1f5f9}#s.day #sta{color:#1e252d}#sta g{cursor:pointer}
+#s svg,#s i{display:block}
+#s i svg{position:static;width:100%;height:100%}
+#clock{left:27px;top:2px;height:58px;display:flex;align-items:baseline;white-space:nowrap}
+#s #clock *{position:static}
+#clock b{font-size:36px;line-height:58px}
+#clock small{font-size:18px;color:var(--m);margin-left:10px}
+#clock span{font-size:24px;font-weight:700;margin-left:19px;display:flex;align-items:center;gap:7px;align-self:center;padding-top:7px}
+#clock span svg{width:31px;height:31px}
+#brand{left:1290px;top:9px;width:240px;line-height:44px;font-size:17px;white-space:nowrap;font-weight:700;color:var(--m)}
+/* music */
+#song{left:44px;top:20px;width:534px;height:36px;overflow:hidden;text-align:center;font-size:25px;font-weight:700;line-height:36px;white-space:nowrap}
+#s #song span{position:static;display:inline-block}
+#song.run span{padding-right:90px;animation:run var(--d,12s) linear infinite}
+@keyframes run{8%{transform:none}to{transform:translateX(-50%)}}
+#art{left:115px;top:68px;width:392px;height:392px;border-radius:34px;background-size:cover;background-position:center;transition:opacity .25s}
+#eq{left:121px;top:472px;width:380px;height:26px}
+#prog{left:81px;top:511px;width:460px;height:6px;border-radius:3px;background:var(--trk);overflow:hidden}
+#prog i{left:0;top:0;height:6px;border-radius:3px;background:var(--fill)}
+#radio{left:47px;top:76px;width:534px;height:436px;transform:scale(.989);transform-origin:0 0;display:none}
+.radio #radio{display:block}.radio #art,.radio #eq,.radio #prog,.radio #time{visibility:hidden}
+:is(#rpic,#srp){left:95px;top:18px;width:344px;height:344px;border-radius:34px;background-size:cover;box-shadow:inset 0 0 0 1.5px #ffffff24,0 6px 20px #0006;display:grid;place-items:center;text-align:center;font-weight:700;font-size:50px;line-height:1.15;color:#fff}
+.day :is(#rpic,#srp){box-shadow:inset 0 0 0 1.5px #20304026,0 6px 20px #2030402e}
+#s :is(#rpic,#srp) span{position:static}
+:is(#rpic,#srp).fq{background:linear-gradient(155deg,#39424d,#1a2028 60%,#11161c)}
+.day :is(#rpic,#srp).fq{background:linear-gradient(155deg,#fff,#e3e9ef 60%,#d3dbe3);color:#1e252d}
+:is(#rpic,#srp).fq span{display:block;font-size:119px;line-height:119px;letter-spacing:-.03em}
+:is(#rpic,#srp).fq small{left:0;right:0;font-size:30px;line-height:34px;font-weight:700}
+:is(#rpic,#srp).fq small.b{top:52px;color:var(--acc)}
+:is(#rpic,#srp).fq small.u{bottom:52px;color:var(--m);font-weight:500}
+#scale{left:0;top:374px;width:534px;height:62px}
+#src{left:81px;top:533px;line-height:56px;font-size:17px;color:var(--m)}
+#time{right:81px;top:533px;line-height:56px;font-size:17px;color:var(--m)}
+#s .mb{top:533px;width:64px;height:56px;display:grid;place-items:center}
+#s .mb i{position:static;border-radius:50%;display:grid;place-items:center;width:36px;height:36px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--te)}
+.mb i svg{width:16px!important;height:16px!important}
+#s #play i{width:48px;height:48px;background:var(--fill);box-shadow:none}
+#play i svg{width:22px!important;height:22px!important}
+#s #map{left:13px;top:6px;width:596px;height:586px;border-radius:20px;overflow:hidden;box-shadow:0 0 0 2px #343a42}
+#s.day #map{box-shadow:0 0 0 2px #d5dbe1}
+#s #map:active{transform:scale(.99)}
+#mc{left:0;top:0;width:596px;height:627.6px}
+#s #art,#s :is(#rpic,#srp){cursor:pointer}
+#s #art:active{transform:scale(.97)}
+#s :is(#rpic,#srp):active{filter:brightness(.8)}
+#pg0{touch-action:none}
+#hint{left:155px;top:374px;width:312px;height:50px;border-radius:25px;background:#0b0e12e6;display:flex;padding:5px;box-sizing:border-box;opacity:0;transition:opacity .18s;pointer-events:none}
+#hint.show{opacity:1}
+#s #hint b{position:static;flex:1;text-align:center;font:400 17px/40px 'Noto Sans KR',sans-serif;color:#f8fafcd9;border-radius:21px}
+#s #hint b.on{background:#f1f4f7;color:#0b1220;font-weight:700}
+/* centre */
+#mid{overflow:hidden}
+#leather{inset:0;background:url(img/clock_leather2.jpg) 0 0/622px 598px;border-radius:28px;box-shadow:inset 0 0 0 1.5px #ffffff20;}
+.pager{overflow:hidden;touch-action:none;cursor:grab}
+.track{left:0;top:0;height:100%;will-change:transform}
+.pp{left:0;top:0;width:554px;height:100%}
+.track.go{transition:transform .28s cubic-bezier(.2,.8,.3,1)}
+.lab{font-size:18px;font-weight:700;color:var(--m);white-space:nowrap}
+.dots{left:0;right:0;bottom:3px;height:6px;display:flex;justify-content:center;gap:8px;opacity:0;transition:opacity .35s;pointer-events:none}
+.dots.show{opacity:1;transition-duration:.12s}
+#s .dots b{position:static;width:6px;height:6px;border-radius:3px;background:#8888;transition:width .2s}
+#s .dots b.on{width:24px;background:var(--acc)}
+#mid.clk .dots b{background:#fff6}#mid.clk .dots b.on{background:#e2e8f0}
+/* controls */
+#s .tile{border-radius:20px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--te);text-align:left;width:269px;height:91.25px;transition:transform .12s,background .2s}
+#s .tile.on{background:color-mix(in srgb,var(--c) 20%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 50%,transparent)}
+.tile i{left:20px;top:26.6px;width:38px;height:38px}
+.tile b{left:74px;top:0;line-height:91.25px;font-size:21px}
+.tile.lv b{line-height:75px}
+.tile em{right:20px;top:0;line-height:91.25px;font-size:15px;font-weight:700;font-style:normal;color:var(--off)}
+.tile.on em{color:var(--ct)}
+.tile u{left:74px;top:57px;display:flex;gap:5px;text-decoration:none}
+#s .tile u s{position:static;width:16px;height:5px;border-radius:3px;background:var(--trk)}
+#s .tile u s.f{background:var(--c)}
+#s .tg .tile{width:285px;height:99.75px}.tg .tile i{top:30.9px}.tg .tile b,.tg .tile em{line-height:99.75px}.tg .tile.lv b{line-height:83px}.tg .tile u{top:63px}
+/* dock */
+#dock{left:0;top:668px;width:1920px;height:52px;background:var(--bar);box-shadow:inset 0 2px var(--be);padding:4px 160px;display:flex;gap:8px}
+#s #dock button{position:static;flex:1;display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;border-radius:28px}
+#s #dock i{position:static;width:24px;height:24px}
+/* three columns, each with the widgets chosen in the settings (Columns.java) */
+.col{top:59px;width:622px;height:609px;touch-action:none;cursor:grab}.col.mv{clip-path:inset(0 -40px)}.col>.card{left:0;top:4px}.off,.off *,#pool,#pool *{visibility:hidden!important;pointer-events:none!important}
+.vm{right:6px;top:0;height:609px;display:flex;flex-direction:column;justify-content:center;gap:9px;opacity:0;transition:opacity .3s;pointer-events:none}.vm.show{opacity:1}#s .vm i{position:static;width:5px;height:6px;border-radius:3px;background:#f1f4f7;opacity:.6;box-shadow:0 0 0 1.2px #10141880}#s .vm i.on{height:19px;opacity:1}
+#s #src{border:0;background:none;color:var(--m);left:67px;padding:0 14px;display:flex;align-items:center;gap:8px;height:56px}#s #src svg{position:static;width:17px;height:17px}
+/* the settings (Setup.java) */
+#set{inset:0;background:#0b0e13;color:#f8fafc;visibility:hidden;--su:#c9d1d9;--pn:#161b22;--pe:#262e38;--ti:#222a34;--bt:#222a34;--on:#1c2c46;--bl:#60a5fa;--ob:#0b1220;--ri:#596573;--wa:#fb923c}.day #set{background:#f1f4f7;color:#1e252d;--su:#4a5662;--pn:#fff;--pe:#dce2e8;--ti:#edf1f5;--bt:#dae1e9;--on:#dce7fd;--bl:#2563eb;--ob:#fff;--ri:#9aa5b1;--wa:#c2410c}
+.seto>*:not(#set):not(#toast),.seto>*:not(#set):not(#toast) *{visibility:hidden!important;pointer-events:none!important}.seto #set{visibility:visible}
+#set h2{margin:0;left:60px;top:22px;font-size:38px;line-height:58px;white-space:nowrap}#set p{margin:0;font-size:22px;line-height:30px;color:var(--su);white-space:nowrap}
+#s #set button{white-space:nowrap}#s .sbt{height:62px;border-radius:31px;background:var(--bt);font-size:23px;font-weight:700}#s .sbt.go{background:var(--bl);color:var(--ob)}#s .sbt:disabled{background:var(--ti);color:#6e7985;cursor:default}
+#s .stb{left:40px;width:310px;height:84px;border-radius:22px;text-align:left;padding-left:32px;font-size:26px;color:var(--su)}#s .stb.on{background:var(--on);color:inherit;font-weight:700;box-shadow:inset 6px 0 0 -0px var(--bl)}
+.spn{border-radius:26px;background:var(--pn);box-shadow:inset 0 0 0 1.5px var(--pe)}.spn>b{left:26px;top:20px;font-size:27px;line-height:32px}.spn>small{right:26px;top:24px;font-size:20px;line-height:26px;color:var(--su)}.spn>small.no{color:var(--wa)}
+#s .srw{left:12px;width:452px;height:56px;border-radius:16px;background:var(--ti);text-align:left;font-size:23px}#s .srw.on{background:var(--on);font-weight:700}#s .srw.els{color:var(--su)}.srw span{left:20px;top:0;line-height:56px}#s .srw .tw{font-size:21px;line-height:34px}.srw small{left:20px;top:32px;font-size:16px;line-height:20px;font-weight:400;color:var(--su);white-space:nowrap}.srw em{right:62px;top:0;line-height:56px;font-style:normal;font-size:19px;font-weight:400;color:var(--su)}.srw i{right:15px;top:11px;width:34px;height:34px;border-radius:50%;box-sizing:border-box;border:2.5px solid var(--ri);font-style:normal;text-align:center;font-size:20px}.srw.on i{border:0;background:var(--bl);color:var(--ob);line-height:34px}
+#s .smp{top:180px;width:727px;height:230px;border-radius:26px;background:var(--pn);box-shadow:inset 0 0 0 1.5px var(--pe);text-align:left}#s .smp.on{background:var(--on);box-shadow:inset 0 0 0 3px var(--bl)}.smp i{left:32px;top:46px;width:32px;height:32px;border-radius:50%;box-sizing:border-box;border:3px solid var(--ri)}.smp.on i{border-color:var(--bl);background:radial-gradient(var(--bl) 45%,transparent 50%)}.smp b{left:84px;top:44px;font-size:30px;line-height:36px}.smp span{left:34px;top:112px;font-size:23px;line-height:38px;color:var(--su)}
+#s .sco{top:214px;width:272px;height:92px;border-radius:20px;background:var(--ti);text-align:left;padding-left:86px;font-size:25px}#s .sco i{position:absolute;left:22px;top:23px;width:46px;height:46px;border-radius:12px}#s .sco.on{background:var(--on);box-shadow:inset 0 0 0 3px var(--bl);font-weight:700}#s .ssl{width:341px;height:76px;border-radius:16px;background:var(--ti);text-align:left}.ssl span{left:20px;top:8px;font-size:17px;line-height:24px;color:var(--su)}.ssl b{left:20px;top:34px;font-size:23px;line-height:32px}
+#s .sv{width:248px;height:72px;border-radius:16px;background:var(--ti);text-align:left;padding-left:18px;font-size:22px}#s .sv.on{background:var(--on);font-weight:700;box-shadow:inset 0 0 0 2.5px var(--bl)}.sv.us:not(.on)::after{content:"";position:absolute;right:15px;top:31px;width:10px;height:10px;border-radius:5px;background:var(--bl)}
+/* the second page: what the OBD adapter reads (ObdPage.java) */
+#obd,#opk{left:0;top:0;width:1920px;height:720px;visibility:hidden;pointer-events:none}
+.v2 #obd{visibility:visible;pointer-events:none}.v2 #obd .card{pointer-events:auto;touch-action:none}
+#s #hold{left:830px;top:3px;width:260px;height:56px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:23px;font-weight:700;color:#f1f5f9;white-space:nowrap}#s.day #hold{color:#1e272d}#s #hold svg{position:static;width:48px;height:48px;flex:none}#s #hold.on{color:#35d07f}#s.day #hold.on{color:#12813f}#s #hold[hidden]{display:none}
+#s:not(.v1) .hm,#s:not(.v1) .hm *,#s:not(.v0) #front,#s:not(.v0) #front *,.v0:not(.sld) .tp{visibility:hidden!important;pointer-events:none!important}.pick #obd,#s.pick .hm,#s.pick .hm *,#s.pick #front>*{visibility:hidden!important;pointer-events:none!important}#s.pick.v0 #opk .card{background:#171c23}#s.pick.v0.day #opk .card{background:#f6f8fa}
+/* the first page (FrontPage.java): one opaque picture, what changes is drawn over it */
+#front{left:0;top:0;width:1920px;height:720px;background-size:cover;touch-action:none;cursor:grab;will-change:transform}
+#front canvas{left:0;top:0;width:1920px;height:720px}#skb{-webkit-mask:url(img/front_sky.png) 0 0/1920px 720px no-repeat;mask:url(img/front_sky.png) 0 0/1920px 720px no-repeat}#fwx{left:792px;top:436px;width:92px;height:92px}
+#s .fb{border-radius:19px}#s .fb:active{transform:none;background:#ffffff18}#s.day .fb:active{background:#20304018}#s .fb.k{border-radius:50%;width:78px;height:78px;top:523px}
+/* the launcher's own map */
+#fc{left:13px;top:6px;width:596px;height:586px;border-radius:20px;pointer-events:none;box-shadow:0 0 0 2px #343a42}.day #fc{box-shadow:0 0 0 2px #d5dbe1}
+/* the car's own navigation with the strip over it (NaviStrip.java) */
+#nav{left:0;top:0;width:1920px;height:720px;visibility:hidden;background:#0b0e12}
+.naviv>*:not(#nav):not(#toast),.naviv>*:not(#nav):not(#toast) *{visibility:hidden!important;pointer-events:none!important}.naviv #nav{visibility:visible}
+#nv{left:0;top:0;width:1920px;height:720px;cursor:pointer}
+#s #nho{right:24px;top:24px;width:150px;height:52px;border-radius:26px;background:#0d1218e0;color:#f1f4f7;font-size:20px;font-weight:700}.day #nho{background:#ffffffe6!important;color:#1e252d!important}
+#npa{left:1280px;top:0;width:640px;height:720px;background:linear-gradient(150deg,#1b2230,#0b0e14);color:#8d98a6;font-size:26px;display:none;place-items:center}#s #npa span{position:static}.npan #npa{display:grid}.npan #nho{right:664px!important}
+#s #stp{left:1400px;top:628px;width:520px;height:92px;background:#14181ef2;color:#f8fafc;text-align:left;touch-action:none;transition:none}#s.day #stp{background:#f3f6f9f2;color:#182130}#s.npan #stp{left:760px}#s #stp:active{transform:none}#s #stp.off,#s.find #stp,#s.nostrip #stp{display:none}#fnd{display:none;left:0;top:0;width:1920px;height:720px;background:#10151c;color:#f4f7fb}#s.day #fnd{background:#eef1f5;color:#1c2430}#s.find #fnd{display:block}#fnd>*{position:absolute}#fnd b{left:60px;top:44px;font-size:34px}#fnd i{left:60px;top:112px;width:1360px;height:76px;border-radius:14px;background:#ffffff14;font:400 26px/76px 'Noto Sans KR',sans-serif;padding-left:28px;box-sizing:border-box}#s.day #fnd i{background:#0000000f}#fnd p{left:60px;width:1360px;height:92px;margin:0;border-bottom:1px solid #8a96a640;font-size:25px;line-height:92px}#fnd u{left:1400px;top:612px;width:480px;height:84px;border-radius:14px;background:#2563eb;color:#fff;text-decoration:none;text-align:center;font:700 27px/84px 'Noto Sans KR',sans-serif}#s.find #nho{z-index:2}
+#stp canvas{left:0;top:0;width:92px;height:92px}#stp s{left:92px;top:0;width:428px;height:4px;background:#ffffff40}.day #stp s{background:#1821302e}#stp s i{left:0;top:0;height:4px;background:#ffb35c}.day #stp s i{background:#e8872a}
+#stp b,#stp span{left:112px;width:390px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#stp b{top:14px;font-size:29px;line-height:40px}#stp span{top:54px;font-size:22px;line-height:30px;color:#c9d1d9}.day #stp span{color:#3f4d63}
+.pick #opk{visibility:visible}.pick #opk .card{pointer-events:auto;width:1840px;left:40px}
+#obd h2,#opk h2{margin:0;left:28px;top:19px;font-size:25px;line-height:32px;font-weight:700;white-space:nowrap}
+#obd p{margin:0;right:28px;top:26px;font-size:18px;line-height:22px;color:var(--m)}
+#s .om{left:18px;width:554px;height:78px;text-align:left;border-radius:14px}#s .om:active,#s .ot:active{transform:none}
+.om span{left:10px;top:14px;white-space:nowrap;font-size:20px;line-height:26px;color:var(--m)}.om b{right:10px;top:-1px;font-size:44px;line-height:46px;white-space:nowrap}
+#s :is(.om,.ot,.oty) :is(b u){position:static;text-decoration:none;font-weight:400;font-size:20px;color:var(--m);margin-left:6px}
+.om s{left:10px;top:48px;width:534px;height:10px;border-radius:5px;background:var(--trk)}.om s i{top:0;height:10px;border-radius:5px;background:var(--ob)}
+#obd{--ob:#38bdf8;--ow:#fb923c;--or:#ff5a4e;--ogr:#4ade80}.day #obd{--ob:#0369a1;--ow:#c2410c;--or:#dc2626;--ogr:#15803d}#opk{--ob:#38bdf8;--ow:#fb923c;--ogr:#4ade80}.day #opk{--ob:#0369a1;--ow:#c2410c;--ogr:#15803d}
+#s .ot{width:270px;height:94px;border-radius:20px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--te);text-align:left}
+.ot span{left:20px;top:13px;font-size:18px;line-height:24px;color:var(--m);white-space:nowrap}.ot b{left:20px;top:38px;font-size:38px;line-height:46px;white-space:nowrap}
+#obd .no{color:var(--off)}#obd .w{color:var(--ow)}#obd .h{color:var(--or)}
+.oty{width:180px;height:110px;text-align:center}.oty b{left:0;right:0;top:0;font-size:62px;line-height:66px;letter-spacing:-.02em;white-space:nowrap}#s .oty b u{font-size:26px}.oty span{left:0;right:0;top:70px;font-size:25px;line-height:32px;color:var(--ob)}
+#s #ocar{left:0;top:0;width:100%;height:100%;border-radius:28px;z-index:2}#s #ocar:active{transform:none;background:rgba(148,163,184,.08)}#s #owa{left:50%;transform:translateX(-50%);top:486px;height:44px;border-radius:22px;padding:0 18px 0 38px;font-size:21px;white-space:nowrap;z-index:3;--c:var(--ob);background:color-mix(in srgb,var(--c) 17%,transparent)}#s #owa.w{--c:var(--ow);color:inherit}#owa::before{content:"";position:absolute;left:17px;top:17px;width:11px;height:11px;border-radius:6px;background:var(--c)}#s #owa[hidden],#s .odv[hidden]{display:none}
+.oty b.w{color:var(--ow)}.odv{width:48px;height:136px}.odv i{left:0;width:48px;height:10px;border-radius:3.5px;background:var(--trk);transition:background .25s}.odv i.on{background:var(--ob)}.odv.re i.on{background:var(--ogr)}.odv b{left:-108px;width:108px;top:41px;text-align:center;font-size:42px;line-height:54px;white-space:nowrap}.odv.ri b{left:48px}.odv b u{position:static;text-decoration:none;font-weight:400;font-size:20px;color:var(--m);margin-left:5px}#s .oty[hidden]{display:none}
+#obd .neon::after{content:"";position:absolute;inset:0;border-radius:28px;pointer-events:none;box-shadow:inset 0 0 0 3px #ff8a1e,inset 0 0 0 4.500px #ffe3c2,inset 0 0 0 6px #ff8a1e,inset 0 0 22px 4px rgba(255,138,30,.65),0 0 16px rgba(255,138,30,.45)}.day #obd .neon::after{box-shadow:inset 0 0 0 4px #ea6a0a,inset 0 0 18px 3px rgba(234,106,10,.35)}
+#opk small{left:248px;top:24px;font-size:20px;line-height:26px;color:var(--m);white-space:nowrap}
+#s .ob{top:13px;height:46px;border-radius:23px;background:var(--trk);font-size:20px}
+#s .oi{width:245px;height:69px;border-radius:18px;background:var(--tile);text-align:left}.oi span{left:18px;top:7px;font-size:19px;line-height:26px;white-space:nowrap}.oi b{left:18px;top:34px;font-size:22px;line-height:28px;color:var(--ob);white-space:nowrap}.oi b.no{color:var(--off)}
+#s .oi.on{background:color-mix(in srgb,var(--ob) 25%,transparent);box-shadow:inset 0 0 0 2px var(--ob)}.oi.us::after{content:"";position:absolute;right:15px;top:15px;width:10px;height:10px;border-radius:5px;background:var(--ob)}
+/* P R N D over the car, the one in use as a neon light */
+.og i{top:14px;width:78px;height:74px;box-sizing:border-box;border-radius:22px;font-style:normal;text-align:center;color:var(--m);opacity:.42}
+.og i{font-size:42px;line-height:72px;font-weight:700}.og i.on{--n:#2fc8ff;opacity:1;font-size:52px;color:#f4fcff;text-shadow:0 0 6px var(--n),0 0 18px var(--n),0 0 34px var(--n);background:radial-gradient(closest-side,color-mix(in srgb,var(--n) 40%,transparent),color-mix(in srgb,var(--n) 14%,transparent) 55%,transparent);animation:neon .16s linear}
+.og i.on[data-g=R]{--n:#ff4d5e}.og i.on[data-g=N]{--n:#ffb020}.og i.on[data-g=D]{--n:#2bff9a}
+.day .og i.on{--n:#0077c8;color:var(--n);text-shadow:0 0 7px color-mix(in srgb,var(--n) 35%,transparent)}.day .og i.on[data-g=R]{--n:#dc2626}.day .og i.on[data-g=N]{--n:#c2570c}.day .og i.on[data-g=D]{--n:#0b8f4d}
+@keyframes neon{0%{opacity:.35}12%{opacity:1}13%,24%{opacity:.4}25%,38%{opacity:.95}39%,50%{opacity:.55}100%{opacity:1}}@media(prefers-reduced-motion:reduce){.og i.on{animation:none}}
+.obk{left:0;top:0;width:100%;height:100%}
+/* the check of the OBD app and its window */
+#s .kpt{top:13px;width:166px;height:46px;border-radius:23px;background:var(--trk);font-size:20px;white-space:nowrap}#s .kpt.on{background:color-mix(in srgb,var(--ob) 25%,transparent);box-shadow:inset 0 0 0 2px var(--ob);font-weight:700}#s .kpt.kpw{color:var(--ow);font-weight:700}#s .kpb{top:452px;height:66px;border-radius:33px;background:var(--trk);font-size:24px;font-weight:700;white-space:nowrap}#s .kpb.red{background:#e5484d;color:#fff}.day #s .kpb.red,#s.day .kpb.red{background:#dc2626}#s .kpb:disabled{color:var(--off);cursor:default}#s .kpq h2{left:0;right:0;top:80px;text-align:center;font-size:36px;line-height:48px}#s .kpq>b{left:0;right:0;top:148px;text-align:center;font-size:24px;line-height:32px;color:var(--ow)}#s .kpq p{margin:0;left:0;right:0;top:212px;text-align:center;font-size:22px;line-height:46px;color:var(--m);white-space:nowrap}#s .kpq strong{position:static;color:var(--t)}#s .oh{left:30px;top:19px;height:34px;display:flex;align-items:center;gap:18px;white-space:nowrap}#s .oh *{position:static;margin:0;font-size:20px;line-height:32px}#s .oh h2{font-size:26px}.oh em{font-style:normal;color:var(--m)}
+#s .oc{width:245px;height:85px;border-radius:18px;background:var(--tile);text-align:left;--v:var(--m)}#s .oc.g{--v:var(--ogr)}#s .oc.l{--v:var(--ow);background:color-mix(in srgb,var(--ow) 20%,transparent);box-shadow:inset 0 0 0 2px var(--ow)}#s .oc.on:not(.l){box-shadow:inset 0 0 0 2px var(--ob)}
+.oc *{left:18px;white-space:nowrap}.oc span{top:7px;font-size:18px;line-height:24px;color:var(--m)}.oc b{top:29px;font-size:23px;line-height:30px}.oc u{top:58px;padding-left:17px;font-size:17px;line-height:22px;text-decoration:none;color:var(--v)}.oc.l u{font-weight:700}.oc u::before{content:"";position:absolute;left:0;top:6px;width:10px;height:10px;border-radius:5px;background:var(--v)}
+.ow{left:0;right:0;top:205px;text-align:center}.ow *{left:0;right:0}.ow b{top:0;font-size:28px;line-height:38px}.ow s{left:560px;right:560px;top:75px;height:12px;border-radius:6px;background:var(--trk)}.ow s i{right:auto;top:0;height:12px;border-radius:6px;background:var(--ob)}.ow span{top:115px;font-size:20px;line-height:28px;color:var(--m)}
+#s #dock button.on{background:var(--trk);font-weight:700}
+/* the side launcher: a panel of 640 x 720 at the right of whatever fills the screen */
+#side{left:0;top:0;width:1920px;height:720px;visibility:hidden}
+.sidev>*:not(#side):not(#toast):not(#call):not(#dial){visibility:hidden!important;pointer-events:none!important}
+.sidev>*:not(#side):not(#toast):not(#call):not(#dial) *{pointer-events:none!important}
+.sidev #side{visibility:visible}
+#sbg{left:0;top:0;width:1280px;height:720px;background:linear-gradient(150deg,#1b2230,#0b0e14);display:grid;place-items:center;color:#8d98a6;font-size:26px}
+#s #sbg span{position:static}
+#pn{left:1280px;top:0;width:640px;height:720px;border-radius:30px;overflow:hidden;background:url(img/side_bkg.jpg) center/cover;touch-action:none;cursor:grab}
+#pn::after{content:"";position:absolute;inset:0;border-radius:30px;box-shadow:inset 0 0 0 1.5px #ffffff1c;pointer-events:none}
+.day #pn{background-image:linear-gradient(#ffffffd8,#ffffffd8),url(img/side_bkg_day.jpg)}
+#s .dk{inset:0;overflow:hidden}#s .dk>.pg{left:0;top:0;width:640px;height:720px;will-change:transform}
+#s .mk{display:flex;gap:9px;align-items:center;justify-content:center;opacity:0;transition:opacity .25s;pointer-events:none}#s .mk.show{opacity:1}
+#s .mk i{position:static;width:6px;height:5px;border-radius:3px;background:#f1f4f7;opacity:.55;box-shadow:0 0 0 1.2px #10141880}#s .mk i.on{width:19px;opacity:1}
+#s .mk.v{flex-direction:column;right:8px;top:0;height:720px}#s .mk.v i{width:5px;height:6px}#s .mk.v i.on{height:19px}#s .mk.h{left:0;right:0;bottom:7px}
+#sm{left:14px;top:14px;width:612px;height:692px;border-radius:20px;overflow:hidden;box-shadow:0 0 0 2px #343a42}.day #sm{box-shadow:0 0 0 2px #d5dbe1}
+#sm canvas{left:0;top:0;width:612px;height:692px}
+#sti{left:40px;top:30px;width:560px;height:44px;line-height:44px;text-align:center;font-size:28px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sar{left:96px;top:88px;width:448px;height:448px;border-radius:43px;background-size:cover;background-position:center;cursor:pointer}#s #sar:active{transform:scale(.97)}
+#seq{left:114px;top:552px;width:412px;height:28px}#spr{left:71px;top:594px;width:498px;height:6.5px;border-radius:4px;background:var(--trk);overflow:hidden}#spr i{left:0;top:0;height:7px;background:var(--fill)}
+#srd{left:30px;top:99px;width:534px;height:436px;transform:scale(1.0861);transform-origin:0 0;display:none}#ssc{left:0;top:374px;width:534px;height:62px}
+.radio #srd{display:block}.radio #sar,.radio #seq,.radio #spr,.radio #sti2{display:none}
+#ssr,#sti2{white-space:nowrap;top:640px;font-size:18px;line-height:26px;color:var(--m)}#ssr{left:71px}#sti2{right:71px;font-variant-numeric:tabular-nums}
+#s .sb{width:70px;height:70px;top:617px;display:grid;place-items:center}#s .sb i{position:static;width:40px;height:40px;border-radius:50%;background:var(--tile);display:grid;place-items:center}#s .sb svg{width:17px;height:17px;position:static}#s .sb.m i{width:54px;height:54px;background:var(--fill)}#s .sb.m svg{width:26px;height:26px}
+#shi{left:151px;top:424px;width:338px;height:54px;border-radius:27px;background:#0b0e12e6;display:flex;padding:5px;box-sizing:border-box;opacity:0;transition:opacity .18s;pointer-events:none}#shi.show{opacity:1}
+#s #shi b{position:static;flex:1;text-align:center;font:400 18px/44px 'Noto Sans KR',sans-serif;color:#f8fafcd9;border-radius:22px}#s #shi b.on{background:#f1f4f7;color:#0b1220;font-weight:700}
+#s .scl{background:url(img/side_leather.jpg) center/cover}.scl canvas{left:20px;top:60px;width:600px;height:600px}
+.sga canvas{left:24px;top:30px;width:592px;height:592px}.sga b{font-size:19px;line-height:26px;color:var(--m)}
+.sga u{left:60px;top:676px;width:520px;height:9px;display:flex;gap:7px;text-decoration:none}#s .sga u i{position:static;flex:1;height:9px;border-radius:5px;background:var(--trk)}#s .sga u i.f{background:#38bdf9}
+#sbn{left:16px;top:16px;width:608px;height:106px;border-radius:20px;background:url(img/side_banner.png);pointer-events:none}
+#sbn b{left:20px;top:12px;font-size:14px;line-height:20px;color:#c9d1d9}#sbn strong{position:absolute;left:20px;top:31px;font-size:23px;line-height:30px;color:#f8fafc}
+#s #sse{left:34px;top:80px;width:112px;height:31px;border-radius:16px;background:#ffffff2e;color:#f8fafc;font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px;padding-left:10px}#s #sse i{position:static;width:18px;height:18px}
+#s .stl{width:298px;height:128px;border-radius:21px}#s .stl i{left:22px;top:43px;width:42px;height:42px}#s .stl b{left:79px;line-height:128px;font-size:23px}#s .stl.lv b{line-height:108px}#s .stl em{line-height:128px;font-size:16px}#s .stl u{left:79px;top:78px;gap:6px}#s .stl u s{width:17px;height:5.5px}
+#call{inset:0;display:none;background:radial-gradient(1100px 700px at 50% 30%,#26364f,#0c1119 75%);color:#f8fafc;z-index:60;text-align:center}
+#s.oncall #call{display:block}
+#s #call b{left:0;right:0;top:262px;font-size:54px;line-height:66px}#s #call span{left:0;right:0;top:334px;font-size:27px;line-height:36px;color:#c3cde0;font-variant-numeric:tabular-nums}#s #call small{left:0;right:0;top:34px;font-size:20px;color:#a9b4c9}
+#s #call i{left:880px;top:84px;width:160px;height:160px;border-radius:50%;background:#7c8ba4;display:grid;place-items:center}#s #call i svg{position:static;width:92px;height:92px}
+#s #call .cb{top:470px;width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:#22a35a}#s #call .cb svg{position:static;width:58px;height:58px}#s #call .cb.no{background:#e5483d}#s #call .cb:active{filter:brightness(1.15)}
+#s #call .cb u{position:absolute;top:130px;left:-60px;right:-60px;text-decoration:none;font-size:24px;line-height:32px;color:#e8edf5}
+#s #dial{z-index:61;left:700px;top:16px;width:520px;height:124px;box-sizing:border-box;border-radius:30px;border:2px solid #3a4656;background:#161c26fa;color:#f4f7fb}#s #dial[hidden]{display:none}#s.day #dial{background:#fffffffa;border-color:#cfd6de;color:#161c24}
+#s #dial b{left:28px;top:20px;font-size:42px;line-height:54px;white-space:nowrap}#s #dial span{left:28px;top:73px;font-size:23px;line-height:30px;color:#b3bfcc;font-variant-numeric:tabular-nums;white-space:nowrap}#s.day #dial span{color:#55606c}
+#s #dial button{border-radius:50%;width:86px;height:86px;top:17px;padding:0;display:grid;place-items:center;color:#fff;background:#1b8a4b}#s #dial button svg{position:static;width:50px;height:50px}#s #dial button.no{background:#d93a31}#s #dial button:active{filter:brightness(1.15)}
+#toast{z-index:70;left:50%;bottom:85px;transform:translate(-50%,20px);opacity:0;background:#1e252df2;color:#fff;font-size:22px;padding:14px 28px;border-radius:30px;white-space:nowrap;transition:.25s;pointer-events:none;box-shadow:0 10px 30px #0008}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:640px){header{flex-wrap:nowrap}header p{display:none}h1{font-size:18px}.big{padding:0 12px;font-size:14px}}
+</style>
+
+<div class="wrap"><header>
+  <div><h1>MQ4 홈런처 공개용 2.9.73 시뮬레이터</h1><p>옆으로 밀면 페이지가, 홈에서 위아래로 밀면 위젯이 바뀌어요. 새로 생긴 기능은 화면 아래 바로 보기에 있어요.</p></div>
+  <button class="big" id="full">크게 보기</button>
+</header></div>
+
+<div class="dash"><div class="wrap"><div class="bezel"><div id="fit"><div id="s">
+  <button id="clock" class="tp" aria-label="시계, 누르면 12시간과 24시간 표시가 바뀝니다"></button>
+  <div id="brand" class="tp">SORENTO MQ4 HEV</div>
+  <div id="hold" class="tp" role="status"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="14.6"/><path d="M40 9.600a21.500 21.500 0 0 1 0 28.800M8 9.600a21.500 21.500 0 0 0 0 28.800"/><text x="24" y="31.200" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor" stroke="none">A</text></svg>AUTO HOLD</div>
+  <button class="topb tp" id="season" style="left:1840px"></button>
+  <svg id="sta" class="tp" viewBox="0 0 250 56" aria-label="연결 상태"></svg>
+
+  <div class="col hm" style="left:13px"></div><div class="col hm" style="left:649px"></div><div class="col hm" style="left:1285px"></div>
+  <div id="pool">
+  <div class="card" id="mus" style="overflow:hidden">
+    <div id="song"></div><div id="art" role="button" tabindex="0" aria-label="전체 화면으로 열기"></div><canvas id="eq" width="760" height="52"></canvas><div id="prog"><i></i></div>
+    <div id="radio"><div id="rpic" class="rpic" role="button" tabindex="0" aria-label="라디오 전체 화면으로 열기"></div><canvas id="scale" width="1068" height="124"></canvas></div>
+    <button id="src"></button><div id="hint" aria-live="polite"><b>카플레이</b><b>블루투스</b><b>라디오</b></div>
+    <button class="mb" id="prev" style="left:215px" aria-label="이전"><i></i></button>
+    <button class="mb" id="play" style="left:279px" aria-label="재생 또는 정지, 라디오는 음소거"><i></i></button>
+    <button class="mb" id="next" style="left:343px" aria-label="다음"><i></i></button>
+    <div id="time"></div></div>
+  <div class="card" id="wmap"><button id="map" aria-label="지도, 누르면 순정 내비 열기"><canvas id="mc" width="1132" height="1192"></canvas></button><canvas id="fc" width="1132" height="1112"></canvas></div>
+  <div class="card" id="wga"><div style="left:34px;top:18px;width:554px;height:568px">
+      <canvas id="g" width="936" height="936" style="left:21px;top:0;width:512px;height:512px"></canvas>
+      <div class="lab" style="left:8px;top:4px">SPEED &amp; RPM</div>
+      <div class="lab" style="left:47px;top:518px">하이브리드 배터리</div>
+      <div class="lab" style="right:47px;top:518px;font-weight:400">17.4 km/L</div>
+      <div id="bat" style="left:47px;top:549px;width:460px;height:8px"></div></div></div>
+  <div class="card" id="wck"><div id="leather"></div><canvas id="k" width="1108" height="1108" style="left:30px;top:18px;width:562px;height:562px"></canvas></div>
+  <div class="card ctw"><img class="ban" alt="검은색 쏘렌토 하이브리드 앞모습" width="586" height="101" style="left:18px;top:18px;object-fit:cover" draggable="false"><div class="tg" style="left:18px;top:135px"></div></div>
+  <div class="card ctw"><img class="ban" alt="" width="586" height="101" style="left:18px;top:18px;object-fit:cover" draggable="false"><div class="tg" style="left:18px;top:135px"></div></div>
+  <div id="tiles"></div></div>
+  <div id="set" aria-label="설정"></div>
+
+  <div id="side"><div id="sbg"><span>카플레이나 순정 화면이 나오는 자리</span></div><div id="pn"><div class="dk" id="sd">
+    <div class="pg"><button id="sm" aria-label="순정 내비게이션 지도, 누르면 전체 화면"><canvas width="1224" height="1384"></canvas></button></div>
+    <div class="pg" id="smu"><div class="pg" id="smb"><div id="sti"></div><div id="sar" role="button" tabindex="0" aria-label="전체 화면으로 열기"></div><canvas id="seq" width="824" height="56"></canvas><div id="spr"><i></i></div><div id="srd"><div id="srp" class="rpic"></div><canvas id="ssc" width="1068" height="124"></canvas></div><div id="ssr"></div><div id="sti2"></div><button class="sb" id="spv" style="left:215px" aria-label="이전"><i></i></button><button class="sb m" id="spl" style="left:285px" aria-label="재생 또는 정지, 라디오는 음소거"><i></i></button><button class="sb" id="snx" style="left:355px" aria-label="다음"><i></i></button></div><div id="shi"><b>카플레이</b><b>블루투스</b><b>라디오</b></div></div>
+    <div class="pg"><div class="dk" id="sg"><div class="pg scl"><canvas width="1200" height="1200"></canvas></div>
+      <div class="pg sga"></div><div class="pg sga"></div><div class="pg sga"></div></div></div>
+    <div class="pg"><div class="dk" id="sc"><div class="pg"></div><div class="pg"></div></div><div id="sbn"><b>2022 SORENTO HEV</b><strong>쏘렌토 하이브리드</strong></div><button id="sse"></button></div>
+  </div></div></div>
+  <div id="front"><canvas id="skb" width="1920" height="720"></canvas><canvas id="skf" width="1920" height="720"></canvas><canvas id="frc" width="1920" height="720"></canvas><i id="fwx"></i>
+    <button class="fb" data-f="music" style="left:79px;top:351px;width:660px;height:263px"></button><button class="fb k" data-f="prev" style="left:389px" aria-label="이전"></button><button class="fb k" data-f="play" style="left:489px" aria-label="재생 또는 정지, 라디오는 음소거"></button><button class="fb k" data-f="next" style="left:589px" aria-label="다음"></button>
+    <button class="fb" data-f="sky" style="left:780px;top:374px;width:380px;height:218px" aria-label="날씨 열기"></button></div>
+  <div id="nav"><canvas id="nv" width="1920" height="720"></canvas><div id="npa"><span>오른쪽 분할 화면이 나오는 자리</span></div><div id="fnd"><b>목적지 검색 (예시)</b><i>주차장</i><p style="top:210px">시청 앞 공영 주차장</p><p style="top:302px">중앙 시장 주차장</p><p style="top:394px">역 앞 환승 주차장</p><p style="top:486px">한강 공원 주차장</p><u>길안내 시작</u></div><button id="stp"><canvas width="184" height="184"></canvas><s><i></i></s><b></b><span></span></button><button id="nho">홈으로</button></div>
+  <div id="obd" aria-label="OBD 정보"></div><div id="opk"></div>
+  <div id="dock"></div>
+  <div id="call" role="dialog" aria-label="전화 화면 예시"></div>
+  <div id="dial" role="dialog" aria-label="전화 작은 창" hidden></div>
+  <div id="toast" role="status"></div>
+</div></div></div></div></div>
+<button id="exit">닫기</button>
+
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:5px 24px;align-items:center;margin-top:10px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);font-size:13px;line-height:1.3}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px}
+legend{float:left;padding:0;font-weight:700;color:var(--dim)}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{height:28px;padding:0 9px;border-radius:8px;border:1px solid var(--line);background:#22262d}
+.seg button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on);font-weight:700}
+.two{display:contents}
+.quick{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:12px}
+.quick strong{font-size:14px;color:var(--dim);margin-right:4px}
+.quick button{min-height:38px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:14px;font-weight:500}
+.quick button:hover{background:#262b33}.quick button.new{border-color:#3f7fd6}
+.quick button.new::after{content:"새 기능";margin-left:7px;padding:1px 6px;border-radius:6px;background:#1d4f91;color:#eaf2ff;font-size:11px;font-weight:700;vertical-align:1px}
+details>summary{cursor:pointer;margin-top:12px;font-size:14px;font-weight:700;color:var(--dim);width:max-content;padding:4px 0}
+.row{display:flex;align-items:center;gap:7px;height:28px}
+.row output{width:4.5em;font-variant-numeric:tabular-nums;color:var(--dim)}
+input[type=range]{width:clamp(76px,9vw,130px);height:28px;margin:0;accent-color:var(--on);background:none}
+ul{list-style:none;margin:0;padding:12px 2px 0;display:flex;flex-wrap:wrap;gap:4px 22px}
+li{font-size:13px;color:var(--dim)}
+li b{color:var(--ink);font-weight:500;margin-right:6px}
+.note{color:var(--dim);font-size:13px;padding-block:8px 24px;margin:0}
+@media(pointer:coarse){.seg button,.row,input[type=range]{height:36px}}
+@media(max-width:640px){.ctl{gap:8px;padding:10px}.row{width:100%}.row{height:30px}.row input{flex:1}.row span{width:3.2em}fieldset{width:100%;gap:6px 8px}}
+</style>
+<main class="wrap">
+  <div class="quick" id="quick" role="group" aria-label="바로 보기"><strong>바로 보기</strong><button type="button" data-q="p0">첫 화면</button><button type="button" data-q="p1">홈</button><button type="button" data-q="p2">OBD 정보</button><button type="button" data-q="chk">차량 점검</button><button type="button" data-q="set">설정</button><button type="button" class="new" data-q="ws">쌓이는 눈</button><button type="button" class="new" data-q="wr">튀는 비</button><button type="button" class="new" data-q="ns">내비 검색 때 숨김</button><button type="button" class="new" data-q="nb">순정 지도 파란 길</button><button type="button" class="new" data-q="gd">길안내 중 지도</button><button type="button" class="new" data-q="zm">2D 지도 크기</button><button type="button" class="new" data-q="sd">사이드 패널 길안내</button><button type="button" class="new" data-q="call">전화 작은 창</button><button type="button" class="new" data-q="tp">OBD 없이 공기압</button><button type="button" class="new" data-q="tq">한 바퀴만 모를 때</button></div>
+  <details id="more" open><summary>하나씩 조절하기</summary>
+  <div class="ctl">
+    <fieldset><legend>보기</legend><div class="seg" id="cView"></div></fieldset>
+    <fieldset><legend>순정 내비</legend><div class="seg" id="cPan"></div><div class="seg" id="cFind"></div></fieldset>
+    <fieldset><legend>미니 앨범</legend><div class="seg" id="cStrip"></div></fieldset>
+    <fieldset><legend>지도 위젯</legend><div class="seg" id="cMap"></div></fieldset>
+    <fieldset><legend>드라이브 모드</legend><div class="seg" id="cMd"></div></fieldset>
+    <fieldset><legend>오토홀드</legend><div class="seg" id="cHold"></div></fieldset>
+    <fieldset><legend>순정 지도 모습</legend><div class="seg" id="cPb"></div><div class="seg" id="cPs"></div></fieldset>
+    <fieldset><legend>2D 지도 크기</legend><div class="seg" id="cZm"></div></fieldset>
+    <fieldset><legend>전화</legend><div class="seg" id="cDl"></div></fieldset>
+    <fieldset><legend>길안내</legend><div class="seg" id="cGd"></div></fieldset>
+    <fieldset><legend>길안내 중 지도</legend><div class="seg" id="cAu"></div></fieldset>
+    <fieldset><legend>화면</legend><div class="seg" id="cDay"></div><div class="seg" id="cWx"></div></fieldset>
+    <fieldset><legend>눈·비 쌓임</legend><div class="seg" id="cPile"></div></fieldset>
+    <fieldset><legend>음악</legend><div class="seg" id="cSrc"></div><div class="seg" id="cSong"></div></fieldset>
+    <fieldset><legend>주행</legend>
+      <div class="two">
+        <label class="row" for="spd"><span>속도</span><input type="range" id="spd" min="0" max="200" value="72"><output id="oSpd"></output></label>
+        <label class="row" for="rpm"><span>RPM</span><input type="range" id="rpm" min="0" max="8000" step="50" value="1600"><output id="oRpm"></output></label>
+        <label class="row" for="soc8"><span>하이브리드 배터리</span><input type="range" id="soc8" min="0" max="8" value="5"><output id="oSoc"></output></label>
+      </div>
+    </fieldset>
+    <fieldset><legend>모드</legend><div class="seg" id="cMode"></div><div class="seg" id="cHev"></div><div class="seg"><button type="button" id="ign">시동 켜기</button></div><div class="seg" id="cRun"></div></fieldset>
+    <fieldset><legend>기어</legend><div class="seg" id="cGear"></div></fieldset>
+    <fieldset><legend>위쪽 연결 아이콘</legend><div class="seg" id="cSig"></div><div class="seg" id="cPh"></div><div class="seg" id="cNet"></div><div class="seg" id="cObd"></div><div class="seg" id="cChg"></div></fieldset>
+    <fieldset><legend>차량 점검 예시</legend><div class="seg" id="cBad"></div></fieldset>
+  </div></details>
+  <ul>
+    <li><b>옆으로 밀기</b>첫 화면·홈·OBD 정보가 돌아가며 이어짐. 어느 화면이든 아무 데나 밀면 됨</li>
+    <li><b>홈에서 위아래로 밀기</b>그 열의 다음 위젯으로 바뀜. 위젯이 하나뿐인 열은 그대로 있음</li>
+    <li><b>설정</b>아래 메뉴 맨 오른쪽. 열마다 위젯을 골라 저장하면 홈에 반영되고, 같은 위젯을 여러 열에 넣어도 됨. 지도 종류, OBD 연결과 화면 배치, 홈 설정도 여기에 있음</li>
+    <li><b>음악</b>왼쪽 아래 이름(CarPlay 등)을 누르면 카플레이·블루투스·라디오가 바뀜. 사진을 누르면 그 화면이 크게 열림</li>
+    <li><b>게이지를 톡 누르기</b>속도와 RPM, 속도만, RPM만으로 바뀜</li>
+    <li><b>순정 내비</b>아래 메뉴의 내비게이션을 누르면 열리고 오른쪽 아래에 노래 띠가 나옴. 띠를 오른쪽이나 아래로 밀면 치워짐</li>
+    <li><b>차량 점검</b>아래 메뉴에서 누르면 보던 화면 위에 창이 바로 뜨고 점검 결과가 나옴. OBD 정보의 오른쪽 위 버튼으로도 됨</li>
+    <li><b>눈·비 쌓임</b>첫 화면에서 앨범 칸, 지붕, 거울, 보닛, 번호판, 범퍼에 눈이 1분 남짓 천천히 쌓이고 눈이 그치면 녹음. 비는 전면 유리와 보닛, 앨범 칸에 떨어져 튀고, 유리에서는 흘러내리고, 앨범 칸 아래에 물방울로 맺혀 떨어짐</li>
+    <li><b>순정 내비 미니 앨범</b>설정 > 화면에서 켜고 끔. 내비에서 검색이나 메뉴를 열면 버튼을 가리지 않게 숨었다가 지도로 돌아오면 다시 나옴</li>
+    <li><b>오토홀드 표시</b>홈과 OBD 화면의 가운데 위젯 위에 나옴. 켜져 있으면 흰색, 차를 잡고 있으면 초록색, 꺼지면 안 보임</li>
+    <li><b>순정 지도 파란 길</b>홈런처와 사이드 패널 카드의 순정 지도에서 안내하는 길이 파란색으로, 조금 얇게 나옴. 설정의 지도에서 끄면 원래 색으로 돌아옴. 내비 전체 화면은 원래 색 그대로</li>
+    <li><b>순정 지도에 건물·상호 이름</b>더 가까운 지도(50 m)에 건물과 가게 이름이 나옴. 여기 지도와 이름은 지어낸 예시이고, 차에서는 아직 확인 전. 설정의 지도에서 켬</li>
+    <li><b>드라이브 모드에 따라 색 바꾸기</b>ECO 에메랄드, SPORT 레드, SMART 블루. 화면을 새로 열지 않고 바로 바꿈. 설정의 화면에서 켬</li>
+    <li><b>2D 지도 크기</b>설정의 지도에서 넓게·보통·크게로 바꿈. 처음에는 보통이고, 넓게가 2.9.17까지의 크기</li>
+    <li><b>길안내 중 지도</b>순정 내비가 길을 안내하는 동안 지도 칸이 순정 지도로 바뀌어 정해진 길이 모두 나오고, 안내가 끝나면 2D 지도로 돌아옴. 설정의 지도에서 2D 지도에 표시를 고르면, 도로에 나서기 전까지만 순정 지도가 나오고, 그 뒤에는 안내가 끝날 때까지 2D 지도로 나옴</li>
+    <li><b>2D 지도 길안내</b>길안내 중에도 2D 지도를 두었을 때. 아래쪽 안내창에 회전 방향과 거리가 나오고, 순정 내비가 차에 알려 주는 앞길 2 km의 갈림길과 꺾는 각도를 지도에 맞춰 정해진 길을 끝까지 칠함. 맞지 않는 곳에서는 다음 회전까지만 칠함</li>
+    <li><b>전화 작은 창</b>전화가 오면 보던 화면 위에 바로 작은 창으로 나옴. 전화가 오기 전부터 차가 화면을 붙잡고 있어서 카플레이 전화 화면이 뜨지 않음. 거는 전화도 작은 창으로 나옴. 창에 이름이 나오고, 창에서 받고 끊음. 끄면 전화 화면이 크게 나오고, 끊으면 보던 화면으로 돌아감</li>
+    <li><b>블루투스 테더링 앱</b>설정 > 홈 설정에서 켜고 끔. 리셋하지 않아도 바로 적용됨. 끄면 폰과의 테더링 연결을 끊고 앱을 멈추며, 시동 때도 켜지지 않음. 여기서는 단추 모습과 알림만 볼 수 있음.</li>
+    <li><b>카플레이 빨리 연결</b>설정 > 홈 설정에서 켜고 끔. 시동 뒤 블루투스와 차의 카플레이 앱을 먼저 켜고, 전에 카플레이로 듣고 있었으면 음악도 이어서 틂. 여기서는 단추 모습만 볼 수 있음</li>
+    <li><b>OBD 연결 켜기·끄기</b>설정의 OBD에서 고름. 끄면 시동을 다시 켜도 블루투스로 어댑터를 찾지 않고, 켤 때만 찾음. 공기압은 차에서 바로 읽어 계속 나옴</li>
+    <li><b>한 바퀴만 모를 때</b>공기압을 모르는 바퀴만 -- 로 나오고 나머지 셋은 그대로 나옴. 전에는 하나만 몰라도 넷 다 숨겼음. 한 번 더 누르면 돌아옴</li>
+    <li><b>OBD 없이 공기압</b>어댑터가 없어도 공기압은 나오고 타이어 온도는 -- 로 나옴</li>
+    <li><b>좌우 화살표 키</b>첫 화면·홈·OBD 정보 넘기기</li>
+    <li><b>OBD 정보</b>차 그림 위에 지금 기어가 켜짐. 칸을 0.5초쯤 누르면 보여 줄 값을 바로 바꿀 수 있음</li>
+    <li><b>시동 켜기</b>시계가 나오고, 10km/h가 넘으면 게이지로 바뀜. 두 위젯이 함께 들어 있는 열에서만</li>
+    <li><b>열선과 통풍</b>누를 때마다 3단, 2단, 1단, 꺼짐</li>
+    <li><b>오른쪽 위 아이콘</b>맨 끝 두 개는 버튼 순서(겨울·여름)와 색상. 그 왼쪽은 OBD, 휴대폰 인터넷, 카플레이나 블루투스, 휴대폰 배터리이고 연결됐을 때만 나옴. 누르면 뜻을 알려 줌</li>
+    <li><b>시계 글자</b>왼쪽 위 시각을 누르면 24시간과 12시간 표시</li>
+    <li><b>사이드 패널 보기</b>위아래로 밀면 지도·음악·시계와 게이지·차량제어, 좌우로 밀면 그 안에서 바뀜</li>
+  </ul>
+  <p class="note">차에 연결되지 않은 연습용 화면입니다. 지도는 서울 도심 일부의 실제 지도(© OpenStreetMap contributors, ODbL)이고 속도를 올리면 그 안을 한 바퀴 돕니다. 순정 지도는 같은 지도 자료를 순정 내비와 비슷하게 칠한 그림이며, 차에서 보이는 모습과 다릅니다. 도로를 칠하거나 칠하지 않는 자리는 차에 들어가는 코드를 이 지도에서 돌려 본 결과를 따르지만, 코드가 틀린 몇 곳은 가는 길만 칠해 두었습니다. 차에서는 다를 수 있습니다. 전화 상대도 예시입니다. 노래, 앨범 그림, 라디오 그림, 주행 값, OBD 값은 예시이고 소리는 나지 않습니다. 화면이 바뀌는 속도는 차와 다를 수 있습니다.</p>
+</main>
+
+<script src="icons.js"></script>
+<script>
+{
+const OWN=new Map([...document.querySelectorAll('[id]')].map(e=>[e.id,e])),$=i=>OWN.get(i)||document.getElementById(i), TG=[...document.querySelectorAll('.tg')],BAN=[...document.querySelectorAll('.ban')], IC=window.ICONS||{};
+const PALS=[ // id, name, accent, accent text by day, fill by night / by day, second fill
+ ['white','화이트','#e2e8f0','#1e252d','#e2e8f0','#1e252d','#38bdf8'],['teal','에메랄드','#34d399','#1e7a58','#34d39a','#34d39a','#38bdf8'],
+ ['navy','블루','#60a5fa','#375f91','#60a5fb','#60a5fb','#38bdf8'],['red','레드','#f87171','#8f4141','#f87172','#f87172','#fb923c'],['purple','퍼플','#a78bfa','#605091','#a78bfb','#a78bfb','#e879f9']];
+const SONGS=[['첫눈 오는 저녁','눈꽃 밴드',228,'img/song1.jpg'],['강변 새벽 드라이브','네온 브리즈',201,'img/song2.jpg'],['그해 여름 바다에서 우리가 함께 부르던 노래','파도소리 밴드',254,'img/song3.jpg'],['노을을 달리는 밤','네온 브리즈',233,'img/song_wide.jpg',16/9],['표지 없는 노래','이름 모를 가수',185,'']];
+const RADIO=[['하루 FM',89.1,'#1d8fd1','하루 FM'],['노을 FM',91.9,'#e8505b','노을 FM'],['길 위의 방송',100.5,'#1f8a4c','길 위의 방송'],['',104.3,'',''],['별밤 FM',107.7,'#3c4fc4','별밤 FM'],['음악 FM',93.9,'','프로그램 사진']];
+const T={climate:['공조','climate','a'],ac:['에어컨','ac','c'],seat_heat_driver:['운전석 열선','seat','h',3],seat_heat_passenger:['조수석 열선','seat','h',3],wheel_heat:['핸들 열선','steering','h'],rear_defrost:['뒷유리 열선','rear_defrost','h'],seat_vent_driver:['운전석 통풍','seat_vent','c',3],seat_vent_passenger:['조수석 통풍','seat_vent','c',3],door_lock:['도어 잠금','door_lock','a',0,['열림','잠김']],trunk:['트렁크','trunk','a',0,['P단','열림']],window_open:['창문 열기','window_open','a',-1,'창문을 모두 여는 명령'],window_close:['창문 닫기','window_close','a',-1,'창문을 모두 닫는 명령'],window_vent:['창문 환기','window_vent','a',-1,'창문을 3cm쯤 여는 명령'],seat_heat_rl:['후석 열선 좌','seat','h',2],seat_heat_rr:['후석 열선 우','seat','h',2],recirc:['내기 순환','recirc','a']};
+const ORDER={winter:'climate ac seat_heat_driver seat_heat_passenger seat_heat_rl seat_heat_rr wheel_heat rear_defrost door_lock trunk window_open window_close window_vent recirc seat_vent_driver seat_vent_passenger'.split(' '),
+ summer:'climate ac seat_vent_driver seat_vent_passenger window_open window_close window_vent recirc door_lock trunk rear_defrost wheel_heat seat_heat_driver seat_heat_passenger seat_heat_rl seat_heat_rr'.split(' ')};
+const WX={clear:'3° 맑음',cloud:'5° 구름 많음',rain:'8° 비',snow:'-1° 눈',sleet:'1° 진눈깨비',thunder:'21° 천둥 번개',fog:'9° 안개'};
+const two=()=>S.two&&!(S.guide&&S.auto),S={drive:'eco',link:true,follow:false,fast:true,pan:true,strip:true,find:false,pile:'on',hold:1,auto:true,blue:true,split:false,small:true,big:true,zoom:1,guide:true,call:'',view:'home',sky:'on',awd:false,page:0,two:true,pan:false,cols:[['music','map'],['gauge','clock'],['ctl1','ctl2']],at:[0,0,0],sm:2,sg:1,sc:0,moved:true,day:false,pal:0,wx:'snow',src:'carplay',song:0,ch:1,play:true,sound:true,pos:102,spd:72,rpm:1600,autoRpm:true,soc:5,mode:'ECO',hev:'EV 주행',run:false,gm:2,h24:true,season:'winter',
+ v:{climate:1,ac:1,seat_heat_driver:2,wheel_heat:1,door_lock:1,seat_vent_driver:1}};
+
+function start(old){
+ Object.assign(S,old||{});if(S.view==='set')S.view='home';S.call='';// a new version takes over: open windows start closed
+
+ const st=$('s'), css=(k,v)=>st.style.setProperty(k,v), ico=n=>IC[(IC[n+(S.day?'_day':'')]!==undefined?n:PALS[S.pal][0]+'/'+n)+(S.day?'_day':'')]||'';
+ const radio=()=>S.src==='radio', num=v=>v.toLocaleString('en-US'), tens=v=>Math.round(v/10)*10;
+ let sayT,tethT; const say=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(sayT);sayT=setTimeout(()=>t.classList.remove('show'),1900)};
+
+ // ---- weather icon, as KmWeather draws it
+ const cloud=(l,dy)=>`<path transform="translate(0 ${dy})" stroke="${l}" d="M7 17C4.4 17 3 15.2 3 13.3C3 11.3 4.6 9.8 6.6 9.8C7.2 7.3 9.3 5.6 11.9 5.6C15 5.6 17.2 7.8 17.5 10.6C19.5 10.6 21 12 21 13.8C21 15.6 19.6 17 17.7 17Z"/>`;
+ function wx(){const l=S.day?'#1e252d':'#f8fafc',y=S.day?'#d97706':'#fbbf24',w=S.day?'#0284c7':'#38bdf8',k=S.wx;
+  const b=k==='clear'?`<circle cx="12" cy="12" r="4.4" stroke="${y}"/>`+[0,45,90,135,180,225,270,315].map(a=>`<path stroke="${y}" transform="rotate(${a} 12 12)" d="M12 5.6V3.8"/>`).join(''):
+   k==='cloud'?cloud(l,1):k==='fog'?`<path stroke="${l}" d="M5 7H19M3 11H16M8 15H21M5 19H17"/>`:k==='thunder'?cloud(l,-2.5)+`<path stroke="${y}" d="M13 13L10.2 17.6H13.6L11.4 22"/>`:k==='sleet'?cloud(l,-2.5)+`<path stroke="${w}" d="M9.2 17.6L7.8 21.6M13.7 19.6h3M14.45 18.3l1.5 2.6M15.95 18.3l-1.5 2.6"/>`:cloud(l,-2.5)+(k==='rain'?[8.5,12.7,16.9].map(x=>`<path stroke="${w}" d="M${x} 17.6L${x-1.4} 21.6"/>`):[7.5,12,16.5].map(x=>`<path stroke="${w}" d="M${x-1.5} 19.6h3M${x-.75} 18.3l1.5 2.6M${x+.75} 18.3l-1.5 2.6"/>`)).join('');
+  return `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`}
+
+ // ---- drawing the parts that change with a press
+ let lastMin='';
+ // signs at the right of the clock line, as StatusLine.java draws them: each only while there is something to tell
+ function status(){const q=S.st=S.st||{obd:1,net:0,ph:'cp',chg:false,sig:3},cp=q.ph==='cp',bt=q.ph==='bt',G='#34c77b',out=[];let x=250;
+  const put=(k,g)=>{x-=50;out.push(`<g data-k="${k}" transform="translate(${x} 0)"><rect width="50" height="56" fill="transparent"/><g transform="translate(7 10)">${g}</g></g>`)},fc='fill="currentColor"',sc='stroke="currentColor"';
+  put('sig',Array.from({length:4},(_,i)=>`<rect x="${4.2+i*7.4}" y="${22.4-i*5.2}" width="5.4" height="${7+i*5.2}" rx="1.4" ${fc}${i<q.sig?'':' opacity=".28"'}/>`).join('')+(q.sig?'':'<path d="M5 6.6L13 14.6M13 6.6L5 14.6" stroke="#fb923c"/>'));
+  if(cp||bt||q.chg){const o=q.ph==='no'?0:4;put('bat',`<g ${cp?'opacity=".44"':''}><rect x="3.2" y="8.2" width="26.2" height="19.6" rx="5.5" ${sc}/><rect x="31.6" y="14" width="2.4" height="8" rx="1.2" ${fc}/>${Array.from({length:o},(_,i)=>`<rect x="${6.3+i*4.15}" y="11.4" width="3.4" height="13.2" rx="1" fill="${q.chg?G:'currentColor'}"/>`).join('')}</g>${q.chg?`<path d="M18.3 9.8L11.4 19.4 15.6 19.4 14.3 26.2 21.2 16.6 17 16.6z" ${fc}/>`:''}`)}
+  if(cp)put('ph',`<rect x="3.2" y="5.7" width="29.6" height="19.5" rx="5" ${sc}/><path d="M12 30.3H24" ${sc}/><path d="M14.6 10.4L23 15.45 14.6 20.5z" ${fc}/>`);
+  if(bt)put('ph',`<path d="M10.4 11.8L25.2 24.2 18 30.8V5.2L25.2 11.8 10.4 24.2" ${sc}/>`);
+  if(q.net)put('net',`<g ${sc}>${[7.4,14.3,21.2].map(v=>{const d=v*Math.SQRT1_2;return`<path d="M${18-d} ${28-d}A${v} ${v} 0 0 1 ${18+d} ${28-d}"/>`}).join('')}</g><circle cx="18" cy="28.2" r="2.5" ${fc}/>${q.net===2?'<circle cx="30.6" cy="27.6" r="3.2" fill="#38bdf8"/>':''}`);
+  if(q.obd){const l=q.obd===1?G:'currentColor';put('obd',`<g ${q.obd===2?'opacity=".44"':''}><path d="M6.6 16.5L9.6 8.6Q10.4 6.2 13 6.2H23Q25.6 6.2 26.4 8.6L29.4 16.5M6.6 16.5H29.4Q32.8 16.5 32.8 20V26.2H3.2V20Q3.2 16.5 6.6 16.5zM7.4 26.2V29.8M28.6 26.2V29.8" ${sc}/><circle cx="9.6" cy="21.4" r="1.9" fill="${l}"/><circle cx="26.4" cy="21.4" r="1.9" fill="${l}"/></g>`)}
+  $('sta').innerHTML=out.join('')}
+ $('sta').onclick=e=>{const k=e.target.closest('g[data-k]')?.dataset.k,q=S.st;if(k)say(k==='sig'?(q.sig?`차량 통신망 연결됨 · 신호 ${q.sig}/4칸`:'차량 통신망에 연결되지 않았어요'):k==='obd'?(q.obd===1?'OBD 연결됨':'OBD 어댑터는 연결됐지만 차에서 값이 오지 않아요'):k==='net'?`휴대폰 인터넷 연결됨 (${q.net===1?'Wi-Fi':'블루투스 테더링'})`:k==='ph'?(q.ph==='cp'?'카플레이 연결됨':'블루투스 연결됨'):(q.ph==='no'?'휴대폰 배터리 값 없음':'휴대폰 배터리 4/5칸'+(q.ph==='cp'?' (카플레이 연결 전 값)':''))+(q.chg?' · 무선충전 중':''))};
+ function clock(force){const d=new Date(),h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0'),t=S.h24?String(h).padStart(2,'0')+':'+m:(h%12||12)+':'+m+(h<12?' AM':' PM');
+  if(!force&&t===lastMin)return;lastMin=t;
+  $('clock').innerHTML=`<b>${t}</b><small>${d.getMonth()+1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]})</small><span>${wx()}${WX[S.wx]}</span>`}
+ function theme(){const p=PALS[S.pal],dn=S.day?'_day':'';st.className=(S.call&&S.big?'oncall ':'')+(S.view==='side'?'sidev ':S.view==='navi'?'naviv '+(S.find?'find ':'')+(S.strip?'':'nostrip '):S.view==='set'?'seto ':'')+(S.pan?'npan ':'')+(S.day?'day ':'')+(radio()?'radio ':'')+'v'+S.page+' '+(S.pick>=0||S.win?'pick':'');
+  st.style.backgroundImage=`url(img/bkg_${p[0]}${dn}.jpg)`;BAN.forEach((b,i)=>b.src=`img/banner${i?2:''}_${p[0]}.png`);
+  css('--acc',S.day?p[3]:p[2]);css('--act',S.day?p[3]:p[2]);css('--fill',S.day?p[5]:p[4]);css('--fill2',p[6]);
+  const wn=S.season==='winter';$('season').innerHTML=`<i>${ico(wn?'top_winter':'top_summer')}</i>`;$('season').setAttribute('aria-label',wn?'겨울 배치':'여름 배치');
+  status();
+  $('dock').innerHTML=[['폰 프로젝션','projection'],['하이브리드','hybrid'],['내비게이션','navi'],['차량 설정','settings'],['차량 점검','obd'],['기본 홈','stock'],['설정','sliders']].map(d=>`<button data-d="${d[0]}"><i>${d[1]==='sliders'?`<svg viewBox="0 0 48 48" fill="none" stroke-width="3"><path d="M7 14H25M37 14H41M7 34H11M23 34H41" stroke="${S.day?'#555E6A':'#94A3B8'}"/><g stroke="${S.day?'#1E252D':'#E2E8F0'}"><circle cx="31" cy="14" r="6"/><circle cx="17" cy="34" r="6"/></g></svg>`:ico(d[1])}</i>${d[0]}</button>`).join('');
+  $('prev').firstChild.innerHTML=ico('prev');$('next').firstChild.innerHTML=ico('next');clock(true);music();tiles();side.theme();set.draw();obd.draw();front.theme();navi.draw()}
+ function speaker(ink){return `<svg viewBox="0 0 24 24" fill="none" stroke="${ink}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path fill="${ink}" d="M4 9.5V14.5H7.5L12.5 18.5V5.5L7.5 9.5Z"/><path d="${S.sound?'M16 9.2C17.4 10.7 17.4 13.3 16 14.8M18.6 6.8C21.4 9.7 21.4 14.3 18.6 17.2':'M16.2 9.6L21 14.4M21 9.6L16.2 14.4'}"/></svg>`}
+ function music(){const r=radio(),so=SONGS[S.song],c=RADIO[S.ch];st.classList.toggle('radio',r);
+  const t=r?(c[0]?`${c[0]} (${c[1].toFixed(1)}MHz)`:'FM 라디오'):`${so[0]} (${so[1]})`,el=$('song');
+  if(el.dataset.t!==t){el.dataset.t=t;el.className='';el.innerHTML='<span></span>';const sp=el.firstChild;sp.textContent=t;if(sp.offsetWidth>534){sp.textContent='';for(let i=0;i<2;i++){const q=document.createElement('span');q.style.paddingRight='90px';q.style.animation='none';q.textContent=t;sp.append(q)}el.style.setProperty('--d',t.length*.42+'s');el.classList.add('run');el.style.textAlign='left';sp.style.paddingRight=0}else el.style.textAlign='center'}
+  {const n={carplay:'CarPlay',bt:'블루투스',radio:'라디오'}[S.src];$('src').dataset.n=n;$('src').innerHTML=n+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 8H22L16.5 2.6M22 16H2L7.5 21.4"/></svg>';$('src').setAttribute('aria-label',n+', 누르면 다음 소스')}
+  for(const [e,cx,cy,mw,mh,rr] of [['art',311,264,534,392,34],['sar',320,312,560,448,43]]){const q=so[4]||1,h=Math.min(mh,mw/q),w=h*q;$(e).style.cssText+=`;left:${cx-w/2}px;top:${cy-h/2}px;width:${w}px;height:${h}px;border-radius:${rr*Math.min(w,h)/mh}px`}
+  $('art').style.backgroundImage=`url(${so[3]||'img/art_'+PALS[S.pal][0]+'.png'})`;
+  const p=$('rpic'),own=c[3]==='프로그램 사진';p.classList.toggle('fq',!c[0]);p.style.backgroundImage=own?'url(img/program.jpg)':!c[0]?'':c[3]?'none':'url(img/radio_none.png)';p.style.backgroundColor=c[2]||'';p.innerHTML=c[0]?'':`<small class="b">FM</small><span>${c[1].toFixed(1)}</span><small class="u">MHz</small>`;if(c[0]&&c[3]&&!own){const q=document.createElement('span');q.textContent=c[3];p.append(q)}
+  $('play').firstChild.innerHTML=r?speaker(S.day&&S.pal===0?'#fff':'#0b1220'):ico('playbtn');bar();songs();side.music();navi.draw()}
+ const mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+ function bar(){const d=SONGS[S.song][2];$('prog').firstChild.style.width=S.pos/d*100+'%';$('time').textContent=mm(S.pos)+' / '+mm(d);$('spr').firstChild.style.width=S.pos/d*100+'%';$('sti2').textContent=mm(S.pos)+' / '+mm(d);$('stp').querySelector('i').style.width=radio()?0:S.pos/d*428+'px'}
+ function tiles(){const C={a:[PALS[S.pal][S.day?3:2],PALS[S.pal][S.day?3:2]],c:['#38bdf8',S.day?'#206d8f':'#38bdf8'],h:['#fb923c',S.day?'#915422':'#fb923c']};
+  $('tiles').innerHTML=ORDER[S.season].map((id,i)=>{const [n,ic,k,lv,x]=T[id],v=S.v[id]||0,pg=Math.floor(i/8),j=i%8,bdg=lv===-1?'전체':x?x[v?1:0]:lv?(v?v+'단':'꺼짐'):v?'켜짐':'꺼짐';
+   return `<button class="tile${v?' on':''}${lv>0?' lv':''}" data-t="${id}" style="left:${pg*554+(j%2)*285}px;top:${Math.floor(j/2)*107.25}px;--c:${C[k][0]};--ct:${C[k][1]}"><i>${ico(ic)}</i><b>${n}</b>${lv>0?'<u>'+[1,2,3].map(q=>`<s${v>=q?' class="f"':''}></s>`).join('')+'</u>':''}<em>${bdg}</em></button>`}).join('');TG.forEach((g,pg)=>{g.innerHTML='';[...$('tiles').children].slice(pg*8,pg*8+8).forEach((b,j)=>{const q=b.cloneNode(true);q.style.left=(j%2)*301+'px';q.style.top=Math.floor(j/2)*115.75+'px';g.append(q)})});side.tiles()}
+
+ // ---- three columns (Columns.java): up / down brings the next widget of one; the sideways pull is the page's (below)
+ const cols=(()=>{const NM={music:'음악',map:'지도',gauge:'속도 · RPM',clock:'아날로그 시계',ctl1:'차량 제어 1',ctl2:'차량 제어 2'},ct=document.querySelectorAll('.ctw'),org={music:$('mus'),map:$('wmap'),gauge:$('wga'),clock:$('wck'),ctl1:ct[0],ctl2:ct[1]},C=[...document.querySelectorAll('.col')],H=609,st0=C.map(()=>({busy:0,nx:-1,dy:0}));let slide=-1,E=[[],[],[]];
+  const now=i=>S.cols[i][S.at[i]],rest=i=>{E[i].forEach((e,k)=>{e.style.transition=e.style.transform='';e.classList.toggle('off',k!==S.at[i])});C[i].classList.remove('mv');st0[i].nx=-1;st0[i].dy=0};
+  const marks=(i,on)=>{const v=C[i].lastElementChild,n=S.cols[i].length;v.innerHTML=n>1?'<i></i>'.repeat(n):'';if(n>1)v.children[on].classList.add('on');v.classList.add('show');clearTimeout(st0[i].t);st0[i].t=setTimeout(()=>v.classList.remove('show'),1300)};
+  function build(){Object.values(org).forEach(e=>{e.classList.remove('off');e.style.transform='';$('pool').append(e)});const had={};C.forEach((c,i)=>{c.innerHTML='';S.at[i]=Math.min(S.at[i]||0,S.cols[i].length-1);
+   E[i]=S.cols[i].map(w=>{let e=org[w];if(had[w]){e=e.cloneNode(true);e.org=org[w];e.addEventListener('click',v=>{const o=[...e.org.querySelectorAll('*')][[...e.querySelectorAll('*')].indexOf(v.target)];v.stopPropagation();o&&o.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1}))})}had[w]=1;c.append(e);return e});const v=document.createElement('div');v.className='vm';c.append(v);rest(i);c.setAttribute('aria-label',(i+1)+'열, 위아래 화살표로 위젯 바꾸기')});mt=0}
+  function pull(i,d,go){const q=st0[i],n=S.cols[i].length,tr=go?'transform .24s cubic-bezier(.2,.7,.3,1)':'none',put=(k,y)=>{const e=E[i][k];e.style.transition=tr;e.style.transform=`translateY(${y}px)`};C[i].classList.add('mv');if(n<2){put(S.at[i],Math.max(-46,Math.min(46,d*.2)));return}
+   d=Math.max(-H,Math.min(H,d));if(d&&!go){const k=(S.at[i]+(d<0?1:-1)+n)%n;if(k!==q.nx){if(q.nx>=0)E[i][q.nx].classList.add('off');q.nx=k;E[i][k].classList.remove('off');mt=0}q.dir=d<0?-1:1}
+   q.dy=d;put(S.at[i],d);if(q.nx>=0)put(q.nx,q.dir<0?d+H:d-H);marks(i,q.nx>=0&&Math.abs(d)>H/2?q.nx:S.at[i])}
+  function settle(i,yes){const q=st0[i];q.busy=1;pull(i,yes?q.dir*H:0,true);setTimeout(()=>{if(yes)S.at[i]=q.nx;q.busy=0;rest(i);marks(i,S.at[i]);mt=0},250)}
+  const go=(i,k,d=-1)=>{const q=st0[i];if(k===S.at[i]||q.busy)return;if(S.page!==1||S.view!=='home'){S.at[i]=k;rest(i);return}q.nx=k;q.dir=d;E[i][k].classList.remove('off');pull(i,d,false);q.nx=k;C[i].offsetWidth;settle(i,true)};
+  const pt=e=>rot?[e.clientY,-e.clientX]:[e.clientX,e.clientY];
+  C.forEach((c,i)=>{let x0,y0,t0,on=0;c.tabIndex=0;c.setAttribute('role','group');
+   c.addEventListener('pointerdown',e=>{if(st0[i].busy)return;[x0,y0]=pt(e);t0=e.timeStamp;on=0});
+   addEventListener('pointermove',e=>{if(x0===undefined)return;const [x,y]=pt(e),dx=(x-x0)/zoom,dy=(y-y0)/zoom;if(!on){if(st.classList.contains('sld')){x0=undefined;return}if(Math.abs(dy)<=18||Math.abs(dy)<=Math.abs(dx)*1.2)return;on=1;slide=i}pull(i,dy)});
+   const up=(e,no)=>{if(x0===undefined)return;const dy=(pt(e)[1]-y0)/zoom,v=dy/Math.max(1,e.timeStamp-t0);x0=undefined;if(!on)return;on=0;setTimeout(()=>slide=-1,40);settle(i,!no&&st0[i].nx>=0&&dy!==0&&(Math.abs(v)>.45||Math.abs(dy)>H*.18))};
+   addEventListener('pointerup',e=>up(e));addEventListener('pointercancel',e=>up(e,1));
+   c.addEventListener('click',e=>{if(slide>=0){e.stopPropagation();e.preventDefault()}},true);
+   c.addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowUp:-1}[e.key],n=S.cols[i].length;if(d&&n>1){e.preventDefault();go(i,(S.at[i]+d+n)%n,-d)}})});
+  TG.forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)document.querySelector(`#tiles [data-t="${b.dataset.t}"]`).click()}));
+  // a second one of the same widget follows the first: texts and looks, then what is drawn
+  const morph=(o,c)=>{if(o.children.length!==c.children.length){c.innerHTML=o.innerHTML;return}if(!o.children.length){if(o.textContent!==c.textContent)c.textContent=o.textContent}else if([...o.childNodes].some(n=>n.nodeType===3&&n.data.trim())){if(o.textContent!==c.textContent)c.innerHTML=o.innerHTML}else for(let i=0;i<o.children.length;i++){const a=o.children[i],b=c.children[i];if(a.tagName!==b.tagName){c.innerHTML=o.innerHTML;return}for(const n of ['class','style','src','d','aria-label','data-t'])if(a.getAttribute(n)!==b.getAttribute(n))a.hasAttribute(n)?b.setAttribute(n,a.getAttribute(n)):b.removeAttribute(n);morph(a,b)}};
+  let nt=0;function follow(t){if(S.view!=='home'||!st.classList.contains('v1'))return;const m=t>nt;if(m)nt=t+120;let maps=0;
+   E.forEach((l,i)=>l.forEach((e,k)=>{if(e.classList.contains('off'))return;const o=e.org;if(o){if(m)morph(o,e);const a=o.querySelectorAll('canvas'),b=e.querySelectorAll('canvas');a.forEach((q,n)=>{if(!b[n]||q.style.display==='none'&&q.id!=='fc')return;const x=b[n].getContext('2d');x.clearRect(0,0,q.width,q.height);x.drawImage(q,0,0)})}
+    if(S.cols[i][k]==='map')e.querySelectorAll('canvas')[1].style.display=two()||maps++?'':'none'}))}
+  return{show(w){let i=S.cols.findIndex((l,i)=>now(i)===w);if(i>=0)return;i=S.cols.findIndex(l=>l.includes(w));if(i<0){S.cols[0]=[w,...S.cols[0]];S.at[0]=0;build();return}go(i,S.cols[i].indexOf(w))},NM,build,follow,maps:()=>C.reduce((n,c,i)=>n+(now(i)==='map')+(st0[i].nx>=0&&S.cols[i][st0[i].nx]==='map'),0),sliding:()=>slide>=0,shows:w=>C.some((c,i)=>now(i)===w||st0[i].nx>=0&&S.cols[i][st0[i].nx]===w),turn(w,other){S.cols.forEach((l,i)=>{if(l.includes(w)&&l.includes(other)&&now(i)===other)go(i,l.indexOf(w))})}}})();
+
+ // ---- stage size; "big view" turns it on an upright phone
+ let zoom=1,rot=false;
+ function size(){const f=$('fit'),full=document.body.classList.contains('full');rot=false;
+  if(full){const w=innerWidth,h=innerHeight;rot=h>w;document.body.classList.toggle('rot',rot);const a=rot?h:w,b=rot?w:h;zoom=Math.min(a/1920,b/720);const W=1920*zoom,H=720*zoom;f.style.width=(rot?H:W)+'px';f.style.height=(rot?W:H)+'px';st.style.transform=rot?`translateX(${H}px) rotate(90deg) scale(${zoom})`:`scale(${zoom})`}
+  else{f.style.width=f.style.height='';zoom=f.clientWidth/1920;st.style.transform=`scale(${zoom})`}}
+ const ro=new ResizeObserver(size);ro.observe($('fit').parentElement);addEventListener('resize',size);
+ $('full').onclick=()=>{document.body.classList.add('full');size();document.documentElement.requestFullscreen?.().catch(()=>{})};
+ const leave=()=>{document.body.classList.remove('full');size();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
+ $('exit').onclick=leave;addEventListener('keydown',e=>{if(e.key==='Escape')leave()});document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&innerWidth>innerHeight)leave()});
+
+ // ---- gauge (RpmMode.java)
+ const gx=$('g').getContext('2d'),kx=$('k').getContext('2d'),ex=$('eq').getContext('2d'),sx=$('scale').getContext('2d'),FT="'Noto Sans KR',sans-serif",R=Math.PI/180;
+ let sSpd=S.spd,sRpm=S.rpm/1000;
+ const arc=(c,x,y,r,a,b,w,col,cap='round')=>{c.beginPath();c.arc(x,y,r,a*R,b*R);c.lineWidth=w;c.lineCap=cap;c.strokeStyle=col;c.stroke()};
+ function pill(c,s,x,y,z,bg,fg,dot){c.font=`700 ${z}px ${FT}`;c.textBaseline='middle';c.textAlign='left';const tw=c.measureText(s).width,dw=dot?z*.9:0,w=tw+dw+z*1.6,h=z*1.75;c.fillStyle=bg;c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,h/2);c.fill();let q=x-w/2+z*.8;c.fillStyle=fg;if(dot){c.beginPath();c.arc(q+z*.25,y,z*.25,0,7);c.fill();q+=dw}c.fillText(s,q,y+z*.04);return w}
+ // SteelDial.java: light falls from above; what stands still (rim, glass, channels, scale) is drawn once into `base`
+ const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
+ const vg=(c,y0,y1,...q)=>{const g=c.createLinearGradient(0,y0,0,y1);q.forEach(v=>g.addColorStop(...v));return g};
+ const rg=(c,x,y,r0,X,Y,r1,...q)=>{const g=c.createRadialGradient(x,y,r0,X,Y,r1);q.forEach(v=>g.addColorStop(...v));return g};
+ const sh=(c,col,b,y)=>{c.shadowColor=col;c.shadowBlur=b*2;c.shadowOffsetY=(y||0)*2}, no=c=>{c.shadowColor='transparent';c.shadowBlur=c.shadowOffsetY=0};
+ const disc=(c,x,y,r,f)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=f;c.fill()}, DG='#ff5a4e', SKY='#38bdf8';
+ const base=document.createElement('canvas');base.width=base.height=936;base.style.display='none';$('g').after(base);let bkey='';
+ function groove(c,r,w,a){arc(c,234,234,r,a,a+270,w+2,vg(c,234-r,234+r,[0,'#0c0f13'],[.55,'#1d232a'],[1,'#414a54']));arc(c,234,234,r,a,a+270,w,'#262c34')}
+ // a flat bar: slightly darker edge, slightly lighter line above its middle
+ function tube(c,r,w,a,sw,col,s,e){if(sw<.4)return;for(const [k,dy,q] of [[1,0,mix(col,'#000000',.16)],[.8,0,col],[.34,-.13,mix(col,'#ffffff',.24)]]){arc(c,234,234+w*dy,r,a,a+sw,w*k,q,'butt');for(const t of [s&&a,e&&a+sw])if(t!==false)disc(c,234+r*Math.cos(t*R),234+w*dy+r*Math.sin(t*R),w*k/2,q)}}
+ function ticks(c,a0,r1,rt,z,n,hot,v){for(let i=0;i<=n;i++){const b=i%2===0,a=(a0+270*i/n)*R,x=Math.cos(a),y=Math.sin(a),r2=r1-(b?11:6),red=i>=hot;for(const [d,col] of [[1.4,'#000000b0'],[0,red?DG:b?'#e6ebf0':'#8b96a1']]){c.beginPath();c.moveTo(234+r1*x,234+d+r1*y);c.lineTo(234+r2*x,234+d+r2*y);c.lineWidth=b?2.8:1.7;c.lineCap='round';c.strokeStyle=col;c.stroke()}
+   if(b){c.font=`700 ${z}px ${FT}`;c.textAlign='center';c.textBaseline='alphabetic';for(const [d,col] of [[1.4,'#000000b0'],[0,red?DG:'#dfe5eb']]){c.fillStyle=col;c.fillText(Math.round(i*v),234+rt*x,234+rt*y+z*.36+d)}}}}
+ function build(m){const c=base.getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,468,468);
+  sh(c,'#00000090',5,3);disc(c,234,234,219,'#111');no(c);const st=c.createConicGradient(-1.9,234,234);'0 #f4f6f8 .07 #8f99a3 .16 #3a424b .25 #aab3bc .33 #eef1f3 .42 #77818b .52 #262c33 .62 #8b949d .7 #e3e7ea .8 #5a636d .9 #b9c1c8 1 #f4f6f8'.split(' ').forEach((q,i,l)=>i%2||st.addColorStop(+q,l[i+1]));disc(c,234,234,222,st);
+  disc(c,234,234,218.2,vg(c,16,452,[0,'#1a1f25'],[.5,'#5b656f'],[1,'#e8ecef']));disc(c,234,234,216.4,vg(c,18,450,[0,'#030405'],[1,'#2a3038']));disc(c,234,234,214,rg(c,234,175,0,234,175,270,[0,'#2b323b'],[.52,'#171c22'],[1,'#0a0d10']));
+  c.save();c.beginPath();c.arc(234,234,215,0,7);c.clip();sh(c,'#000',14,7);c.beginPath();c.arc(234,234,221,0,7);c.lineWidth=12;c.strokeStyle='#000';c.stroke();no(c);c.restore();
+  if(m===2){groove(c,200,17,90);groove(c,173.5,11,90);arc(c,234,234,173.5,90+6.5/8*270,360,8.5,DG+'80');ticks(c,90,163,138,17,16,13,.5)}
+  else{const a=135+(m===1?6.5/8:180/220)*270;groove(c,196,19,135);arc(c,234,234,196,a,405,15,DG+'80');m===1?ticks(c,135,181,152,21,16,13,.5):ticks(c,135,181,151,17,22,18,10)}
+  c.save();c.beginPath();c.arc(234,234,211,0,7);c.clip();c.beginPath();c.ellipse(234,75,200,126,0,0,7);c.fillStyle=vg(c,30,201,[0,'#ffffff1f'],[1,'#ffffff05']);c.fill();c.restore()}
+ function digits(c,t,x,y,z,col){c.font=`700 ${z}px ${FT}`;c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#00000040';c.fillText(t,x,y+z*.045);c.fillStyle='#00000066';c.fillText(t,x,y+z*.025);c.fillStyle=col||vg(c,y-z*.74,y,[0,'#fff'],[1,'#aebac6']);c.fillText(t,x,y);return x+c.measureText(t).width/2+5}
+ function unit(c,t,x,y,z){c.font=`400 ${z}px ${FT}`;c.textAlign='left';c.fillStyle='#00000080';c.fillText(t,x,y+1.2);c.fillStyle='#b4bec8';c.fillText(t,x,y);c.textAlign='center'}
+ function gauge(){const c=gx,ac=PALS[S.pal][4],m=S.gm,sp=String(Math.round(S.spd)),rp=num(tens(S.rpm)),hot=sRpm>=6.5,red=6.5/8*270;
+  c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,468,468);const k=m+'/'+fonts;if(k!==bkey){bkey=k;build(m)}c.drawImage(base,0,0,468,468);
+  if(m===2){const a=Math.min(220,sSpd)/220*270,b=Math.min(8,sRpm)/8*270;tube(c,200,15,90,a,ac,true,true);
+   tube(c,173.5,9.5,90,Math.min(b,red),SKY,true,!hot);if(hot)tube(c,173.5,9.5,90+red,b-red,DG,false,true);
+   pill(c,S.mode,234,148,18,ac+'33',ac);const z=sp.length>2?116:132;unit(c,'km/h',digits(c,sp,234,226+z*.36,z),226+z*.36,20);unit(c,'RPM',digits(c,rp,302,340,43,hot?DG:''),340,15);pill(c,S.hev,306,366,14,'#ffffff1c','#6ee7b7',true);return}
+  const r=m===1,h=r&&hot,f=(r?Math.min(8,sRpm)/8:Math.min(220,sSpd)/220)*270,ev=r&&S.rpm<50,col=r?SKY:ac;tube(c,196,17,135,h?red:f,col,true,!h);if(h)tube(c,196,17,135+red,f-red,DG,false,true);
+  pill(c,S.mode,234,146,18,ac+'33',ac);const t=ev?'EV':r?rp:sp,z=t.length>3?90:t.length>2?118:140;digits(c,t,234,236+z*.36,z,h?DG:ev?'#6ee7b7':'');c.font=`400 24px ${FT}`;c.fillStyle='#d1d8e0';c.fillText(r?(ev?'엔진 정지':'RPM'):'km/h',234,336)}
+
+ // ---- analog clock (AnalogClock.java)
+ const dial=new Image();dial.src='img/clock_dial8.png';const pane=new Image();pane.src='img/clock_glass4.png';
+ function hand(c,p,deg,drop,l,d){const path=s=>{c.beginPath();c.moveTo(0,-p[1]);for(let i=0;i<p.length;i+=2)c.lineTo(s*p[i],-p[i+1]);c.lineTo(0,-p[p.length-1]);c.closePath()};
+  c.save();c.translate(drop*.35,drop);c.rotate(deg*R);c.lineJoin='round';for(const [w,a] of [[7,.1],[4,.14],[1.2,.2]])for(const s of [1,-1]){path(s);c.lineWidth=w;c.strokeStyle=`rgba(0,0,0,${a/1.6})`;c.stroke()}c.fillStyle='#0007';path(1);c.fill();path(-1);c.fill();c.restore();c.save();c.rotate(deg*R);c.fillStyle=l;path(-1);c.fill();c.fillStyle=d;path(1);c.fill();c.restore()}
+ const sword=(t,L,w)=>[w*.55,-t,w*.55,-4,w*.62,11.3,w,L-w*2.6,.3,L];
+ let lastTick=-1;
+ function face(){const d=new Date(),ms=(d.getHours()%12*3600+d.getMinutes()*60+d.getSeconds())*1000+d.getMilliseconds(),t=Math.floor(ms/200);if(t===lastTick||!dial.complete||!pane.complete)return;lastTick=t;const c=kx;c.setTransform(1108/488,0,0,1108/488,554,554);c.clearRect(-244,-244,488,488);c.drawImage(dial,-244,-244,488,488);
+  hand(c,sword(30,114,9.2),ms/120000,6,'#fff','#c3ccd5');hand(c,sword(34,173,7.2),ms%3600000/10000,9,'#fff','#c3ccd5');hand(c,[3.4,-52,3.4,-28,1.1,-22,.8,188],Math.floor(ms%60000/200)*1.2,11,'#e2e8f0','#b6c0cb');
+  c.fillStyle='#0008';c.beginPath();c.arc(1.5,6,15.5,0,7);c.fill();const g=c.createConicGradient(0,0,0);[[0,'#e9edf0'],[.1,'#a7b0b9'],[.2,'#f8fafb'],[.29,'#6b7580'],[.37,'#1e242a'],[.45,'#97a1ab'],[.53,'#f2f5f7'],[.61,'#5d6771'],[.75,'#fff'],[.85,'#59626c'],[.92,'#20262c'],[1,'#e9edf0']].forEach(q=>g.addColorStop(...q));c.fillStyle=g;c.beginPath();c.arc(0,0,15.5,0,7);c.fill();c.lineWidth=1;c.strokeStyle='#0009';c.stroke();c.fillStyle='#12161b';c.beginPath();c.arc(0,0,6.5,0,7);c.fill();c.strokeStyle='#c7d0d9';c.stroke();c.drawImage(pane,-244,-244,488,488)}
+
+ // ---- equalizer and tuning scale
+ const lev=Array(20).fill(.1),goal=Array(20).fill(.1);let beat=0,nd=RADIO[S.ch][1];
+ function eq(t){if(t>beat){beat=t+90;for(let i=0;i<20;i++)goal[i]=S.play?.18+Math.random()*(.82-.35*Math.abs(i-9.5)/9.5):.12}
+  const c=ex;c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,380,26);c.fillStyle=getComputedStyle(st).getPropertyValue('--acc');for(let i=0;i<20;i++){lev[i]+=(goal[i]-lev[i])*.28;const h=Math.max(4,lev[i]*26);c.beginPath();c.roundRect(53+i*14,26-h,8,h,Math.min(3,h/2));c.fill()}}
+ function scale(){const f=RADIO[S.ch][1];nd=Math.abs(f-nd)<.03?f:nd+(f-nd)*.16;const c=sx,ink=S.day?'30,37,45':'248,250,252',rd=S.day?'220,38,38':'255,90,78',k=510/20.5,y=23;c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,534,62);c.textAlign='center';c.font=`700 15px ${FT}`;
+  for(let i=175;i<=216;i++){const x=12+(i/2-87.5)*k,big=i%4===0,md=i%2===0;c.lineCap='butt';c.lineWidth=big?2:1.3;c.strokeStyle=`rgba(${ink},${big?.84:md?.43:.24})`;c.beginPath();c.moveTo(x,y);c.lineTo(x,y+(big?17:md?11:6));c.stroke();if(i%8===0){c.fillStyle=`rgba(${ink},.65)`;c.fillText(i/2,x,y+37)}}
+  const x=12+(nd-87.5)*k;c.lineCap='round';for(const [w,a] of [[17,.09],[13.6,.09],[10.2,.09],[7,.12],[3.6,1]]){c.lineWidth=w;c.strokeStyle=`rgba(${rd},${a})`;c.beginPath();c.moveTo(x,y-3.5);c.lineTo(x,y+18.5);c.stroke()}}
+
+ // ---- the car: rpm follows speed, unless it is set by hand; one drive to watch
+ let t0=performance.now(),acc=0,drive=0,gkey='';
+ function engine(){if(S.autoRpm)S.rpm=S.hev==='EV 주행'?0:S.spd<2?950:Math.round((S.mode==='SPORT'?1500:1050)+(S.spd%38)*(S.mode==='SPORT'?62:38)+S.spd*5)}
+ function trip(dt){drive+=dt;const p=Math.max(0,drive)%34;let v=p<9?p/9*96:p<13?96+Math.sin(p*2)*2:p<19?96+(p-13)/6*52:p<23?148:p<33?148*(1-(p-23)/10):0;S.spd=Math.max(0,v);S.hev=p<3.2?'EV 주행':p<23?'엔진 주행':'회생 제동';
+  if(S.hev==='엔진 주행'){const q=p<9?(p-3.2)%2.9/2.9:p<13?.12:p<19?(p-13)%3/3:.2;S.rpm=Math.round(1500+q*(p>13&&p<19?5500:2900))}else S.rpm=S.hev==='EV 주행'?0:1100;S.soc=Math.max(2,Math.min(8,Math.round(p<23?6-p/6:2.5+(p-23)/3)));shown()}
+ function loop(t){const dt=Math.min(.1,(t-t0)/1000);t0=t;requestAnimationFrame(loop);
+  if(S.run)trip(dt);sSpd+=(S.spd-sSpd)*Math.min(1,dt*9);sRpm+=(S.rpm/1000-sRpm)*Math.min(1,dt*8);
+  if(S.play&&!radio()){S.pos+=dt;acc+=dt;if(S.pos>=SONGS[S.song][2])step(1);else if(acc>.5){acc=0;bar()}}
+  const k=[sSpd.toFixed(1),sRpm.toFixed(2),S.spd,tens(S.rpm),S.day,S.pal,S.mode,S.hev,S.soc,S.gm,fonts].join();if(k!==gkey){gkey=k;part(gauge)}
+  part(map,t,dt);part(cols.follow,t);part(front.frame);part(sky.frame,t);part(face);radio()?part(scale):part(eq,t);part(clock);part(side.frame,k);part(obd.frame,t)}
+ // one part that fails must not blank the others
+ const bad=new Set();function part(f,...a){try{f(...a)}catch(e){const m=String(e);if(!bad.has(m)){bad.add(m);console.error(e)}}}
+ // the browser may drop what was drawn (graphics restart): draw all of it again
+ let back=0;document.addEventListener('contextrestored',()=>{clearTimeout(back);back=setTimeout(()=>{fonts++;gkey=bkey='';lastTick=-1;mt=0;own.again();sky.again();front.again();navi.draw();shown()},200)},true);
+ let fonts=0;document.fonts?.ready.then(()=>{fonts=1;music()});document.fonts?.addEventListener?.('loadingdone',()=>{fonts++});
+
+ // ---- presses inside the screen
+ function step(d){if(radio()){const o=RADIO.map((r,i)=>i).sort((a,b)=>RADIO[a][1]-RADIO[b][1]),i=o.indexOf(S.ch);S.ch=o[(i+d+o.length)%o.length]}else{S.song=(S.song+d+SONGS.length)%SONGS.length;S.pos=0}music()}
+ $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('play').onclick=()=>{if(radio())S.sound=!S.sound;else S.play=!S.play;music()};
+ $('clock').onclick=()=>{S.h24=!S.h24;clock(true)};
+ $('season').onclick=()=>{S.season=S.season==='winter'?'summer':'winter';theme();say(S.season==='winter'?'겨울 배치로 바꿨어요':'여름 배치로 바꿨어요')};
+ $('g').onclick=()=>{S.gm=(S.gm+1)%3};
+ $('dock').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.d==='내비게이션')view('navi');else if(b&&b.dataset.d==='설정')set.open();else if(b&&b.dataset.d==='차량 점검')obd.menu();else if(b)say(`차에서는 ${b.dataset.d} 화면이 열려요`)};
+ $('tiles').onclick=e=>{const b=e.target.closest('.tile');if(!b)return;const id=b.dataset.t,[n,,,lv,x]=T[id],v=S.v[id]||0;
+  if(lv===-1){say(`차에서는 ${x}을 보내요`);return}
+  if(id==='trunk'&&S.spd>0){say('트렁크는 P단에서 멈춰 있을 때만 움직여요');return}
+  S.v[id]=lv>0?(v?v-1:lv):v?0:1;const j=[...b.parentNode.children].indexOf(b);tiles();0};
+
+ // ---- the name of the source: the next one; a touch on the picture: its full screen (MusicSource.java)
+ {const ord=['carplay','bt','radio'],hi=$('hint');let tm;const show=(i,ms)=>{[...hi.children].forEach((b,k)=>b.classList.toggle('on',k===i));hi.classList.add('show');clearTimeout(tm);tm=setTimeout(()=>hi.classList.remove('show'),ms)};
+  $('src').onclick=()=>{const i=(ord.indexOf(S.src)+1)%3;S.src=ord[i];music();document.querySelectorAll('#cSrc button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.src));show(i,1500)};
+  const open=()=>say(`차에서는 ${{carplay:'카플레이',bt:'블루투스 음악',radio:'라디오'}[S.src]} 전체 화면이 열려요`);for(const i of ['art','rpic']){$(i).onclick=open;$(i).addEventListener('keydown',e=>{if(e.key==='Enter')open()})}}
+ $('map').onclick=()=>view('navi');
+
+ // ---- an invented map, seen from behind like the car's: blocks, streets, the route, a turn ahead
+ const mx=$('mc').getContext('2d');let mt=0;
+ function map(t,dt){own.go(dt);if(t<mt)return;const card=S.view==='home'&&st.classList.contains('v1')&&cols.shows('map');if(card&&(two()||cols.maps()>1)){mt=t+45;own.draw();if(two())return}
+  if(S.view==='side'&&two()){mt=t+45;const q=$('sm').firstChild;if($('sm').parentNode.style.display!=='none')own.draw(q.getContext('2d'),612,692);return}if(S.view==='navi'){mt=t+60;stock($('nv').getContext('2d'),1280,480,1.5)}else if(card||S.view==='side'){mt=t+90;stock(mx,566,S.view==='side'?596:556,2)}}
+ // the look of the stock map only; the streets, the way and the next turn are the ones the strip tells
+ function stock(c,W,H,z){const D=S.day,card=W===566,near=card&&S.split,b=card&&S.blue;c.setTransform(z,0,0,z,0,0);const g=own.like(c,W,H,z,near?1.5:card?.85:.95,b,(near?26:20)-(b?9:0));if(!g)return;
+  if(card&&S.two&&!two()){own.strip(c,S.view==='side'?527:W,H);return}
+  if(near){ // invented names, only to show the idea
+   c.textBaseline='middle';[['카페',.17,.42],['편의점',.80,.30],['한빛빌딩',.24,.66],['음식점',.83,.62],['약국',.70,.80],['빵집',.36,.27],['마트',.88,.46]].forEach(([n,u,v])=>{const x=u*W,y=v*H;c.fillStyle=D?'#e07a2f':'#ffb067';c.beginPath();c.arc(x,y,6,0,7);c.fill();c.textAlign='left';c.font=`500 15px ${FT}`;c.lineWidth=4;c.strokeStyle=D?'#ffffffd0':'#0d1218d0';c.strokeText(n,x+11,y);c.fillStyle=D?'#1e252d':'#f1f4f7';c.fillText(n,x+11,y)})}
+  c.textAlign='left';c.textBaseline='alphabetic';c.save();c.fillStyle='#0b57c4f0';c.beginPath();c.roundRect(14,14,212,84,14);c.fill();own.arrow(c,54,56,.8,g.a);c.restore();c.fillStyle='#fff';c.font=`700 34px ${FT}`;c.fillText(own.far(g.d).replace(' ',''),98,58);c.font=`400 17px ${FT}`;c.fillText(own.words(g.a),98,82);
+  c.fillStyle=D?'#ffffffe6':'#0d1218e0';c.beginPath();c.roundRect(14,H-56,250,42,12);c.fill();c.fillStyle=D?'#1e252d':'#f1f4f7';c.font=`700 18px ${FT}`;c.fillText(`예시 지도 · ${(g.left/1000).toFixed(1)}km 남음`,28,H-29)}
+ // ---- the launcher's own map (FlatMap.java): the surroundings drawn north-up once, the card turns and moves the picture
+ const own=(()=>{const ZM=[[.95,.5,.25],[1.25,.66,.33],[1.6,.85,.42]],WD=[1,1.15,1.3],LO=[7,5,3],MT=[20,18,15,13,11,7.5,5,3.5],LE=[5,5,4,4,3.5,3,2,1.4],SD=1104,Z=1.4,fx=$('fc').getContext('2d');
+  let M=null,no='',at=0,len=0,cum=[],lv=1,sh=null,old=null,hd=null,ptx=[];
+  const un=a=>{const o=new Float32Array(a.length);let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];o[i]=x/2;o[i+1]=y/2}return o};
+  const box=o=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(let i=0;i<o.length;i+=2){a=Math.min(a,o[i]);c=Math.max(c,o[i]);b=Math.min(b,o[i+1]);d=Math.max(d,o[i+1])}return[a,b,c,d]};
+  fetch('map.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(j=>{const w=o=>({p:o,b:box(o)});
+   for(let i=0;i<j.route.length;i+=2)ptx.push([j.route[i]/2,j.route[i+1]/2]);ptx.push(ptx[0]);cum=[0];for(let i=1;i<ptx.length;i++)cum.push(cum[i-1]+Math.hypot(ptx[i][0]-ptx[i-1][0],ptx[i][1]-ptx[i-1][1]));len=cum[cum.length-1];
+   M={areas:j.areas.map(a=>{const q=a.slice(1).map(un);return{k:a[0],r:q,b:box(q[0])}}),roads:j.roads.map(a=>({k:a[0],t:a[1],n:a[2],...w(un(a[3]))})),houses:j.houses.map(a=>w(un(a))),places:j.places.map(a=>({k:a[0],w:a[1],n:a[2],x:a[3]/2,y:a[4]/2}))}}).catch(()=>{no='지도 파일을 불러오지 못했어요'});
+  // the turns of this lap (metres, clockwise angle or 1000 for a U-turn, road), and where the car's own code (KmWay) is sure of them
+  const TURN=[[970.7,1000,''],[1827.6,90,'삼일대로'],[2586,270,'종로'],[2973.3,90,'돈화문로'],[3444.8,90,'을지로'],[4661.9,135,'무교로'],[4775.9,270,'세종대로20길'],[4948.4,270,'세종대로'],[4993.5,1000,'']],LAP=1;
+  const far=m=>m<1000?(m>=100?Math.floor(m/10)*10:m)+' m':(m/1000).toFixed(1)+' km';
+  function told(){const s=((at%len)+len)%len;let b=null,D=1e9;for(const q of TURN){const d=((q[0]-s)%len+len)%len;if(d<D){D=d;b=q}}const d=D<1000?Math.floor(D/10)*10:Math.floor(D/100)*100,left=12400-at%11600;return{s,D,d,a:b[1],n:b[2],left,}}
+  const words=a=>a>=1000?'유턴':a<15||a>345?'직진':a<=50?'오른쪽 방향':a<=180?'우회전':a>=310?'왼쪽 방향':'좌회전';
+  // the navigation's own path, junction by junction, up to the edge (KmPath, KmWay.follow)
+  function way(c,g,x,y,k,hd,cx,cy){const D=S.day,R=[],turn=g.s+g.D,tip=turn+50/k,far=Math.min(1900,900/k);let it=0,ip=0;for(let t=g.s;t<g.s+far;t+=4){if(!it&&t>=turn){it=R.length;R.push(pos(turn))}if(!ip&&t>=tip)ip=R.length;R.push(pos(t))}
+   const co=Math.cos(-hd),si=Math.sin(-hd),P=R.map(q=>{const X=(q[0]-x)*k,Y=(q[1]-y)*k;return[cx+X*co-Y*si,cy+X*si+Y*co]}),w=[13,10,8][lv]*WD[S.zoom],all=new Path2D();P.forEach((q,i)=>i?all.lineTo(...q):all.moveTo(...q));
+   c.lineCap=c.lineJoin='round';c.lineWidth=w+6;c.strokeStyle=D?'#fff':'#081426';c.stroke(all);c.lineWidth=w;c.strokeStyle=D?'#1a66ff':'#3f8cff';c.stroke(all);
+   if(it&&ip){let i=it,b=34,p=P[it];const A=[p];while(b>0&&i>0){const q=P[i-1],l=Math.hypot(q[0]-p[0],q[1]-p[1]);A.unshift(q);p=q;b-=l;i--}for(let j=it+1;j<=ip;j++)A.push(P[j]);const e=P[ip];let a=P[it];for(let j=it;j<ip;j++)if(Math.hypot(e[0]-P[j][0],e[1]-P[j][1])>9)a=P[j];
+    const l=Math.hypot(e[0]-a[0],e[1]-a[1])||1,u=(e[0]-a[0])/l,v=(e[1]-a[1])/l,h=w*.85;c.strokeStyle=c.fillStyle='#fff';c.lineWidth=w*.42;c.beginPath();A.forEach((q,j)=>j?c.lineTo(...q):c.moveTo(...q));c.stroke();c.beginPath();c.moveTo(e[0]+u*h*1.6,e[1]+v*h*1.6);c.lineTo(e[0]-v*h-u*h*.2,e[1]+u*h-v*h*.2);c.lineTo(e[0]+v*h-u*h*.2,e[1]-u*h-v*h*.2);c.closePath();c.fill()}}
+  const pos=s=>{s=((s%len)+len)%len;let i=1;while(cum[i]<s)i++;const a=ptx[i-1],b=ptx[i],f=(s-cum[i-1])/(cum[i]-cum[i-1]||1);return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
+  const col=()=>S.day?['#f1f0ec','#dde8d6','#c9e4cc','#a5d0ea','#e0deda','#d0cdc8','#b4b8bf','#c5cbd3','#ffe3a6','#ffffff','#fafaf8']:['#161b22','#18241f','#1c332b','#1c3c54','#262e39','#313b48','#465062','#0e1217','#7c6b45','#4b5666','#333c49'];
+  function sheet(x,y){const L=lv,k=ZM[S.zoom][L],C=col(),cv=old||document.createElement('canvas');old=null;cv.width=cv.height=SD*Z;const c=cv.getContext('2d'),h=SD/2/k,m=24/k,on=b=>b[2]>x-h-m&&b[0]<x+h+m&&b[3]>y-h-m&&b[1]<y+h+m;c.setTransform(Z,0,0,Z,0,0);c.fillStyle=C[0];c.fillRect(0,0,SD,SD);
+   const tr=(p,o,z)=>{for(let i=0;i<o.length;i+=2){const X=(o[i]-x)*k+SD/2,Y=(o[i+1]-y)*k+SD/2;i?p.lineTo(X,Y):p.moveTo(X,Y)}if(z)p.closePath()};
+   for(const kd of [3,2,1]){c.fillStyle=C[kd===3?1:kd===2?2:3];for(const a of M.areas)if(a.k===kd&&on(a.b)){const p=new Path2D();a.r.forEach(o=>tr(p,o,1));c.fill(p,'evenodd')}}
+   if(!L){const p=new Path2D();for(const a of M.houses)if(on(a.b))tr(p,a.p,1);c.fillStyle=C[4];c.fill(p);c.lineWidth=1;c.strokeStyle=C[5];c.stroke(p)}
+   const rd=Array.from({length:10},()=>new Path2D());for(const a of M.roads)if((a.k<=LO[L]||a.k>7)&&on(a.b))tr(rd[a.k],a.p);
+   c.lineCap=c.lineJoin='round';c.strokeStyle=C[3];c.lineWidth=Math.max(1.5,6*k);c.stroke(rd[9]);c.strokeStyle=C[6];c.lineWidth=Math.max(1.6,3*k);c.setLineDash([9,6]);c.stroke(rd[8]);c.setLineDash([]);
+   for(const p of [0,1])for(let q=7;q>=0;q--){if(!p&&q===7)continue;const w=Math.max(LE[q],MT[q]*k);c.strokeStyle=p?C[q<=1?8:q<=5?9:10]:C[7];c.lineWidth=p?w:w+2.4;c.stroke(rd[q])}
+   // names: roads at the middle of their longest pieces, and the places that matter
+   const N=[],best=new Map();for(const a of M.roads){if(!a.n||a.t||a.k>[5,4,2][L]||!on(a.b))continue;const o=a.p;let l=0;for(let i=2;i<o.length;i+=2)l+=Math.hypot(o[i]-o[i-2],o[i+1]-o[i-1]);const i=Math.floor(o.length/4)*2;if(l*k<60||Math.abs(o[i]-x)>h||Math.abs(o[i+1]-y)>h)continue;const id=a.n+Math.floor(o[i]/480)+','+Math.floor(o[i+1]/480),b=best.get(id);if(!b||b.l<l)best.set(id,{n:a.n,l,x:o[i],y:o[i+1],w:20-a.k*2,z:a.k<=2?17:15})}
+   N.push(...best.values(),...M.places.filter(a=>a.w>=(L?8:5)&&(!L||a.k===5||a.k===10)&&Math.abs(a.x-x)<h&&Math.abs(a.y-y)<h).sort((a,b)=>b.w-a.w).slice(0,60).map(a=>({n:a.n,x:a.x,y:a.y,w:a.w*2,z:a.w>=8?18:16,s:1})));
+   N.sort((a,b)=>b.w-a.w);if(sh)old=sh.cv;sh={cv,x,y,k,L,d:S.day,N:N.slice(0,110)}}
+  function say2(c,a,H){c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=S.day?'#1e252d':'#f8fafc';c.font=`700 22px ${FT}`;c.fillText(a,283,H/2+8);c.textAlign='left'}
+  const arrow=(c,x,y,z,a)=>{c.save();c.translate(x,y);c.scale(z,z);c.strokeStyle=c.fillStyle='#fff';c.lineWidth=9;c.lineCap=c.lineJoin='round';c.beginPath();let hx,hy,tn;
+   if(a===1000){c.moveTo(17,30);c.lineTo(17,-11);c.arc(0,-11,17,0,Math.PI,true);c.lineTo(-17,6);hx=-17;hy=10;tn=180}else{const q=a*Math.PI/180,b=a>100&&a<260,o=-Math.sin(q)*(b?18:9),y0=a<15||a>345?0:b?-20:4,l=b?34:23;c.moveTo(o,32);c.lineTo(o,y0);hx=o+Math.sin(q)*l;hy=y0-Math.cos(q)*l;c.lineTo(hx,hy);tn=a}
+   c.stroke();c.translate(hx,hy);c.rotate(tn*Math.PI/180);c.beginPath();c.moveTo(0,-18);c.lineTo(17,5);c.lineTo(-17,5);c.closePath();c.fill();c.restore()};
+  const strip=(c,W,H)=>{if(!M)return;const D=S.day,g=told(),r=Math.min(W-12,572),y=H-61,a=g.a;c.save();c.fillStyle=D?'#145fd0f2':'#103f8cf2';c.beginPath();c.roundRect(12,y,r-12,54,16);c.fill();c.restore();arrow(c,46,y+27,.58,a);
+   c.textBaseline='alphabetic';c.fillStyle='#cfe0ff';c.font=`400 21px ${FT}`;c.textAlign='right';c.fillText(far(Math.round(g.left))+(W<480?'':` · ${Math.max(1,Math.round(g.left/1000*2.1))}분`),r-16,y+35);c.textAlign='left';c.fillStyle='#fff';c.font=`700 29px ${FT}`;const t=far(g.d),w=c.measureText(t).width;c.fillText(t,80,y+37);c.font=`700 22px ${FT}`;c.fillText(g.n||words(a),92+w,y+36)};
+  // the same place on the same map, painted the stock way
+  let ls=null;const pose=()=>{const [x,y]=pos(at),[ax,ay]=pos(at+22),g=Math.atan2(ax-x,-(ay-y));if(hd===null)hd=g;hd+=Math.atan2(Math.sin(g-hd),Math.cos(g-hd))*.14;return[x,y]};
+  function like(c,W,H,z,k,blue,w){const D=S.day,cx=W/2,cy=H-166;c.fillStyle=D?'#e3e6e0':'#222b36';c.fillRect(0,0,W,H);if(!M){c.save();c.translate(cx-283,0);say2(c,no||'지도를 불러오는 중',H);c.restore();return null}
+   const [x,y]=pose(),Q=Math.ceil(2*(Math.hypot(W/2,Math.max(cy,H-cy))+80));
+   if(!ls||ls.D!==D||ls.k!==k||ls.Q!==Q||Math.hypot(x-ls.x,y-ls.y)*k>70){const cv=ls?ls.cv:document.createElement('canvas');cv.width=cv.height=Q*z;const q=cv.getContext('2d'),h=Q/2/k,on=b=>b[2]>x-h&&b[0]<x+h&&b[3]>y-h&&b[1]<y+h,tr=(p,o,e)=>{for(let i=0;i<o.length;i+=2){const X=(o[i]-x)*k+Q/2,Y=(o[i+1]-y)*k+Q/2;i?p.lineTo(X,Y):p.moveTo(X,Y)}if(e)p.closePath()};
+    q.setTransform(z,0,0,z,0,0);q.fillStyle=D?'#e3e6e0':'#222b36';q.fillRect(0,0,Q,Q);for(const a of M.areas)if((a.k===2||a.k===3||a.k===1)&&on(a.b)){const p=new Path2D();a.r.forEach(o=>tr(p,o,1));q.fillStyle=a.k===1?(D?'#b9d3e6':'#1d3646'):a.k===2?(D?'#cfe3c4':'#22352c'):D?'#d9e0d2':'#24302f';q.fill(p,'evenodd')}
+    if(W!==566||k>1){const p=new Path2D();for(const a of M.houses)if(on(a.b))tr(p,a.p,1);q.fillStyle=D?'#cfd3cb':'#303b48';q.fill(p)}
+    const rd=Array.from({length:10},()=>new Path2D());for(const a of M.roads)if(a.k<=7&&on(a.b))tr(rd[a.k],a.p);q.lineCap=q.lineJoin='round';const wd=[24,22,20,18,14,10,7,5];
+    for(const e of [0,1])for(let i=7;i>=0;i--){q.lineWidth=wd[i]*Math.max(.8,Math.min(1.3,k))+(e?0:3);q.strokeStyle=e?(D?'#ffffff':i<4?'#566474':'#465260'):D?'#b9c0c6':'#11161c';q.stroke(rd[i])}
+    ls={cv,x,y,k,D,Q}}
+   c.save();c.beginPath();c.rect(0,0,W,H);c.clip();c.translate(cx,cy);c.save();c.rotate(-hd);c.drawImage(ls.cv,(ls.x-x)*k-Q/2,(ls.y-y)*k-Q/2,Q,Q);c.restore();
+   const g=S.guide?told():null;if(g){const co=Math.cos(-hd),si=Math.sin(-hd),P=[];for(let t=-Math.min(200,g.s)-0;t<Math.min(1900,(W+H)/k);t+=3){const q=pos(at+t),X=(q[0]-x)*k,Y=(q[1]-y)*k;P.push([X*co-Y*si,X*si+Y*co])}
+    c.lineCap=c.lineJoin='round';c.lineWidth=w;c.strokeStyle=blue?'#3f8cff':'#e2347c';c.beginPath();P.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.stroke();
+    c.strokeStyle='#fff';c.lineWidth=w*.3;c.lineCap='butt';c.lineJoin='miter';let l=((at*k)%92);for(let i=1;i<P.length-2;i++){const dx=P[i][0]-P[i-1][0],dy=P[i][1]-P[i-1][1];l+=Math.hypot(dx,dy);if(l<92)continue;l-=92;const n=P[Math.min(P.length-1,i+2)],m=P[Math.max(0,i-2)];c.save();c.translate(...P[i]);c.rotate(Math.atan2(n[0]-m[0],-(n[1]-m[1])));c.beginPath();c.moveTo(-w*.32,w*.18);c.lineTo(0,-w*.18);c.lineTo(w*.32,w*.18);c.stroke();c.restore()}}
+   c.lineJoin='round';c.fillStyle='#0004';c.beginPath();c.ellipse(0,8,24,20,0,0,7);c.fill();c.beginPath();c.moveTo(0,-26);c.lineTo(20,20);c.lineTo(0,10);c.lineTo(-20,20);c.closePath();c.fillStyle='#ef4444';c.fill();c.lineWidth=3;c.strokeStyle='#fff';c.stroke();c.restore();
+   c.textAlign='right';c.textBaseline='alphabetic';c.font=`400 12px ${FT}`;c.fillStyle=D?'#303a4699':'#c9d1d980';c.fillText('© OpenStreetMap contributors',W-12,W===566?20:H-12);c.textAlign='left';return g}
+  return{strip,arrow,far,words,like,again(){sh=old=ls=null},go(dt){if(!M)return;at+=S.spd/3.6*dt;const v=S.spd;lv=v>(lv===2?78:88)?2:v>(lv>=1?40:50)?1:0},
+   at(v){at=v;sh=null;hd=null},draw(c=fx,W=566,H=556){const cx=W/2,cy=H*.64,D=S.day,C=col();c.setTransform(2,0,0,2,0,0);c.fillStyle=C[0];c.fillRect(0,0,W,H);if(!M){say2(c,no||'지도를 불러오는 중',H);return}
+    const [x,y]=pose();
+    if(!sh||sh.d!==D||sh.L!==lv||sh.k!==ZM[S.zoom][lv]||Math.hypot(x-sh.x,y-sh.y)*sh.k>68)sheet(x,y);const k=sh.k,gd=S.guide?told():null;
+    c.save();c.beginPath();c.rect(0,0,W,H);c.clip();c.translate(cx,cy);c.rotate(-hd);c.drawImage(sh.cv,(sh.x-x)*k-SD/2,(sh.y-y)*k-SD/2,SD,SD);if(gd){c.setTransform(2,0,0,2,0,0);way(c,gd,x,y,k,hd,cx,cy)}c.restore();
+    const co=Math.cos(-hd),si=Math.sin(-hd),T=[[cx-30,cy-32,cx+30,cy+30]];if(gd)T.push([0,H-75,W,H]);let n=0;c.textAlign='left';c.textBaseline='alphabetic';c.lineJoin='round';
+    for(const q of [1,0])for(const a of sh.N){if(!!a.on!==!!q||a.t===mt&&q===0)continue;c.font=`${a.s?700:400} ${a.z}px ${FT}`;a.W||=c.measureText(a.n).width+8;const h=a.z*1.5,X=(a.x-x)*k,Y=(a.y-y)*k,l=cx+X*co-Y*si-a.W/2,t=cy+X*si+Y*co-h/2;
+     const ok=n<22&&l>4&&t>4&&l+a.W<W-4&&t+h<H-26&&T.every(b=>!(l<b[2]+6&&l+a.W>b[0]-6&&t<b[3]+3&&t+h>b[1]-3));a.on=ok;a.t=mt;if(!ok)continue;n++;T.push([l,t,l+a.W,t+h]);c.lineWidth=4;c.strokeStyle=D?'#fffffff2':'#141920e6';c.strokeText(a.n,l+4,t+a.z*1.1);c.fillStyle=a.s?D?'#2c3a4c':'#eaf0f8':D?'#5c6878':'#b9c3d0';c.fillText(a.n,l+4,t+a.z*1.1)}
+    c.fillStyle=D?'#1d6fe033':'#5ba8ff3d';c.beginPath();c.arc(cx,cy,34,0,7);c.fill();c.save();c.translate(cx,cy);c.beginPath();c.moveTo(0,-23);c.lineTo(17,19);c.lineTo(0,10);c.lineTo(-17,19);c.closePath();c.lineWidth=7;c.strokeStyle='#fff';c.stroke();c.fillStyle=D?'#1d6fe0':'#5ba8ff';c.fill();c.restore();
+    c.font=`400 12px ${FT}`;c.fillStyle=D?'#303a4699':'#c9d1d980';c.fillText('© OpenStreetMap contributors',12,H-10-(gd?61:0));if(gd)strip(c,W,H)}}})();
+ 
+ // ---- what plays, as the first page and the strip tell it (Playing.java)
+ const pics={},pic=u=>{if(!u)return null;const i=pics[u]||(pics[u]=new Image());if(!i.src){i.onload=()=>{front.again();navi.draw()};i.src=u}return i.complete&&i.naturalWidth?i:null};
+ const now=()=>{if(!radio()){const q=SONGS[S.song];return{s:{carplay:'CarPlay',bt:'블루투스'}[S.src],t:q[0],a:q[1],p:q[3],d:q[2]}}const c=RADIO[S.ch],f=c[1].toFixed(1)+'MHz';return{s:'라디오',t:c[0]||f,a:c[0]?f:'FM 라디오',p:c[3]==='프로그램 사진'?'img/program.jpg':'',c:c[0]&&c[2],w:c[3]}};
+ const note=(c,x,y,k,col)=>{c.fillStyle=col;for(const [a,b] of [[-10,12],[13,7]]){c.beginPath();c.ellipse(x+a*k,y+b*k,7*k,6*k,0,0,7);c.fill()}c.beginPath();[[-7,12],[-7,-14],[20,-20],[20,7],[16,7],[16,-11],[-3,-7],[-3,12]].forEach((q,i)=>c[i?'lineTo':'moveTo'](x+q[0]*k,y+q[1]*k));c.closePath();c.fill()};
+ function cover(c,n,x,y,a,rr,crop){const D=S.day,i=pic(n.p);c.save();if(i){const iw=i.naturalWidth,ih=i.naturalHeight;c.beginPath();if(crop){const q=Math.min(iw,ih);c.rect(x,y,a,a);c.clip();c.drawImage(i,(iw-q)/2,(ih-q)/2,q,q,x,y,a,a)}else{const k=Math.min(a/iw,a/ih),w=iw*k,h=ih*k;c.roundRect(x+(a-w)/2,y+(a-h)/2,w,h,rr);c.clip();c.drawImage(i,x+(a-w)/2,y+(a-h)/2,w,h)}}
+  else{c.beginPath();c.roundRect(x,y,a,a,rr);const g=c.createLinearGradient(x,y,x+a,y+a);g.addColorStop(0,D?'#e9eef4':'#2b333e');g.addColorStop(1,D?'#cbd5e0':'#171c24');c.fillStyle=n.c||g;c.fill();if(n.c){c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font=`700 ${a*.16}px ${FT}`;c.fillText(n.w,x+a/2,y+a/2)}else note(c,x+a/2,y+a/2,a/98,D?'#7c8aa0':'#7f8ca1')}c.restore()}
+
+ // ---- the first page (FrontPage.java), the numbers of 1920 x 720
+ const front=(()=>{const el=$('front'),c=$('frc').getContext('2d');let key='',n=0;
+  const cut=(t,w)=>{if(c.measureText(t).width<=w)return t;while(t&&c.measureText(t.trim()+'…').width>w)t=t.slice(0,-1);return t.trim()+'…'};
+  const wr=(t,x,y,z,col,b,w)=>{c.font=`${b?700:400} ${z}px ${FT}`;c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle=col;c.fillText(w?cut(t,w):t,x,y)};
+  const care=()=>{const t=parseFloat(WX[S.wx]);return S.wx==='snow'||S.wx==='sleet'?'눈길 조심하세요':t<=3?'길이 얼 수 있어요':S.wx==='rain'||S.wx==='thunder'?'빗길 조심하세요':S.wx==='fog'?'안개 조심하세요':''};
+  function draw(){const D=S.day,ink=D?'#182130':'#f4f7fc',so=D?'#3f4d63':'#c3cde0',dim=D?'#55637a':'#a9b4c9',ac=PALS[S.pal][D?3:2],d=new Date(),h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0'),p=now(),on=radio()?S.sound:S.play;
+   c.clearRect(0,0,1920,720);c.font='215px KmClock,sans-serif';c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle=ink;const T=String(S.h24?h:(h+11)%12+1).padStart(2,'0')+':'+m;c.fillText(T,80,282);const e=80+c.measureText(T).width;if(!S.h24)wr(h<12?'오전':'오후',e+17,281,29,ink);
+   wr(h>=5&&h<12?'좋은 아침입니다':h>=12&&h<18?'좋은 오후입니다':h>=18&&h<22?'좋은 저녁입니다':'편안한 밤입니다',680,156,37,so);wr('안전운전 하세요',680,215,45,ink,1);wr(`${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`,680,273,33,so);
+   const q=D?'24,33,48':'255,255,255',g=c.createLinearGradient(84,0,1173,0);g.addColorStop(0,`rgba(${q},.34)`);g.addColorStop(.62,`rgba(${q},.22)`);g.addColorStop(1,`rgba(${q},0)`);c.fillStyle=g;c.fillRect(84,321,1089,1);
+   const [tp,...w]=WX[S.wx].split(' ');c.font='86px KmClock,sans-serif';c.fillStyle=ink;c.fillText(tp.replace('-','\u2212'),913,471);wr(w.join(' '),916,523,33,so);wr(care(),916,564,26,dim);
+   c.beginPath();c.roundRect(80,352,658,261,19);c.fillStyle=D?'#ffffff80':'#ffffff14';c.fill();c.lineWidth=1.4;c.strokeStyle=D?'#18213024':'#ffffff21';c.stroke();cover(c,p,102,374,215,12);
+   wr(p.s,341,392,21,ac,0,376);wr(p.t,341,434,34,ink,1,376);wr(p.a,341,472,24,so,0,376);
+   for(const [i,x] of [428,528,628].entries()){const y=562;if(i===1){c.fillStyle=D?'#1821301f':'#ffffff29';c.beginPath();c.arc(x,y,35,0,7);c.fill()}c.fillStyle=ink;if(i===1){if(on){c.fillRect(x-9.5,y-12,6.5,24);c.fillRect(x+3,y-12,6.5,24)}else c.fill(new Path2D(`M${x-7.5} ${y-13}L${x+12.5} ${y}L${x-7.5} ${y+13}Z`))}else{const s=i?1:-1;c.fill(new Path2D(`M${x-10*s} ${y-11}L${x+6*s} ${y}L${x-10*s} ${y+11}Z`));c.fillRect(Math.min(x+7*s,x+10.5*s),y-11,3.5,22)}}
+   if(p.d){c.fillStyle=D?'#18213024':'#ffffff33';c.beginPath();c.roundRect(341,495,374,5,2.5);c.fill();c.fillStyle=ac;c.beginPath();c.roundRect(341,495,Math.max(5,374*S.pos/p.d),5,2.5);c.fill();wr(mm(S.pos),341,522,19,dim);const z=mm(p.d);wr(z,715-c.measureText(z).width,522,19,dim)}
+   el.querySelector('[data-f=music]').setAttribute('aria-label',`${p.s}, ${p.t}, 전체 화면으로 열기`)}
+  el.addEventListener('click',e=>{const f=e.target.closest('.fb')?.dataset.f;if(!f)return;if(f==='music')say(`차에서는 ${{carplay:'카플레이',bt:'블루투스 음악',radio:'라디오'}[S.src]} 전체 화면이 열려요`);else if(f==='sky')say('차에서는 날씨 화면이 열려요');else $(f).click()});
+  document.fonts?.load('215px KmClock','0').then(()=>{key=''});
+  return{again(){key=''},theme(){el.style.backgroundImage=`url(img/front_${PALS[S.pal][0]}${S.day?'_day':''}.jpg)`;key=''},
+   frame(){if(!st.classList.contains('v0')||S.view!=='home')return;const d=new Date(),k=[d.getHours(),d.getMinutes(),S.h24,S.day,S.pal,S.wx,S.src,S.song,S.ch,S.play,S.sound,Math.floor(S.pos),fonts].join();if(k===key)return;key=k;draw();$('fwx').innerHTML=wx()}}})();
+
+ // ---- the weather behind the first page: what lies far goes behind the car (mask on #skb), what is near in front of it
+ const sky=(()=>{const B=$('skb').getContext('2d'),F=$('skf').getContext('2d'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches,rnd=(a,b)=>a+Math.random()*(b-a);
+  const spr=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));return c};
+  const dot=(z,st)=>spr(z,z,g=>{const q=g.createRadialGradient(z/2,z/2,0,z/2,z/2,z/2);st.forEach(([a,c])=>q.addColorStop(a,c));g.fillStyle=q;g.fillRect(0,0,z,z)});
+  let FL,DR,PF;function make(){FL={n:dot(64,[[0,'#ffffff'],[.32,'#f4f9ffee'],[.62,'#dfeaff66'],[1,'#dfeaff00']]),d:dot(64,[[0,'#ffffff'],[.44,'#ffffff'],[.6,'#ffffffcc'],[.72,'#8ea6c455'],[1,'#8ea6c400']])};DR={n:RN('196,220,255'),d:RN('66,96,140')};PF={n:puff('150,170,205'),d:puff('255,255,255'),g:puff('122,140,166')}}
+  const RN=c=>spr(6,128,g=>{const q=g.createLinearGradient(0,0,0,128);q.addColorStop(0,`rgba(${c},0)`);q.addColorStop(.8,`rgba(${c},.75)`);q.addColorStop(1,`rgba(${c},1)`);g.fillStyle=q;g.beginPath();g.roundRect(1.5,0,3,128,1.5);g.fill()});
+  const puff=c=>spr(520,220,g=>{for(const [x,y,z] of [[150,130,110],[260,96,120],[370,128,108],[215,140,90],[310,144,92]]){const q=g.createRadialGradient(x,y,0,x,y,z);q.addColorStop(0,`rgba(${c},.5)`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(0,0,520,220)}});make();
+  let of='',sn=[],rn=[],cl=[],sr=[],rp=[],last=0,wait=0,bolt=-9,next=5,clean=true,amt=1;
+  const flake=(o,y)=>{const z=Math.random();o.z=z;o.x=rnd(-60,1980);o.y=y===undefined?-30:y;o.r=5+z*z*21;o.v=34+z*92;o.p=rnd(0,6.3);o.w=rnd(.5,1.2);o.a=.35+z*.6;return o};
+  const drop=(o,y)=>{const z=Math.random();o.z=z;o.x=rnd(-20,2080);o.y=y===undefined?rnd(-220,-120):y;o.l=46+z*86;o.v=640+z*590;o.a=.3+z*.5;o.g=600+z*112;return o};
+  const many=(n,f)=>Array.from({length:n},()=>f({},rnd(-60,720)));
+  function start(w){sn=w==='snow'?many(300,flake):w==='sleet'?many(120,flake):[];rn=w==='rain'?many(190,drop):w==='thunder'?many(260,drop):w==='sleet'?many(80,drop):[];rp=[];
+   const dull=w==='rain'||w==='thunder'||w==='snow'||w==='sleet'||w==='cloud';cl=dull?Array.from({length:7},(q,i)=>({x:i*340-260+rnd(-50,50),y:rnd(-120,-50),s:rnd(1.05,1.6),v:rnd(5,11),a:rnd(.5,.85)})):w==='fog'?Array.from({length:8},(q,i)=>({x:i*300-300,y:i%2?rnd(420,520):rnd(250,370),s:rnd(1.5,2.2),v:rnd(9,20)*(i%2?1:-1),a:rnd(.45,.75)})):[];
+   sr=w==='clear'?Array.from({length:90},()=>({x:rnd(0,1900),y:Math.pow(Math.random(),1.5)*330,r:rnd(1,2.4),p:rnd(0,6.3),w:rnd(.6,1.6)})):[];next=5}
+  // what stays: snow on the card, the roof, the mirrors, the hood and the plate; rain bounces there and hangs in drops
+  const LG=[ // [points, highest snow, 1 = the card]
+   [[88,354,97,352,721,352,730,354],19,1],[[1340,116,1352,103,1362,95,1382,98,1500,95,1664,97,1680,93,1692,101,1703,114],15],[[1211,209,1220,197,1240,193,1257,192,1262,203],9],[[1788,203,1793,193,1815,195,1835,199,1842,209],9],
+   [[1276,230,1300,226,1420,222,1520,221,1640,222,1745,226,1768,230],13],[[1228,289,1260,288,1330,294,1455,309,1585,309,1710,294,1790,287,1814,287],6],[[1427,425,1617,425],10],[[1213,510,1240,513,1305,519,1740,519,1800,511,1828,508],9]].map(([p,m,k])=>{const P=[];for(let i=2,l=0;i<p.length;i+=2){const n=Math.max(1,Math.round((p[i]-p[i-2])/3));for(let j=i===2?0:1;j<=n;j++)P.push([p[i-2]+(p[i]-p[i-2])*j/n,p[i-1]+(p[i+1]-p[i-1])*j/n])}return{P,m,k}});
+  const wob=(x,q)=>.5+.22*Math.sin(x/19+q)+.17*Math.sin(x/43+q*2.3)+.11*Math.sin(x/7.3+q*1.7);
+  const heap=document.createElement('canvas');heap.width=1920;heap.height=560;let deep=0,shown_=-1,hang=[],hop=[],beads=[];
+  function bake(D){const c=heap.getContext('2d');c.clearRect(0,0,1920,560);const f=(1-Math.pow(1-deep,1.6));
+   // the hood: a thin cover that comes down from the windscreen, thinner towards the front
+   const e=Math.min(1,f*1.15),w=D?'255,255,255':'222,233,249',sl=x=>.5+.3*Math.sin(x/61+1.2)+.2*Math.sin(x/27+4);
+   for(const [z,al] of [[1,.34],[.8,.34],[.6,.42]]){c.beginPath();c.moveTo(1268,232);for(let x=1268;x<=1776;x+=4){const u=(x-1522)/254;c.lineTo(x,222+u*u*8)}for(let x=1776;x>=1268;x-=4){const u=(x-1522)/254;c.lineTo(x,224+u*u*8+(20+26*sl(x))*e*z*Math.sqrt(Math.max(0,1-Math.pow(Math.abs(u),3))))}c.closePath();const g=c.createLinearGradient(0,222,0,226+46*e*z);g.addColorStop(0,`rgba(${w},${al*1.6*e})`);g.addColorStop(.55,`rgba(${w},${al*e})`);g.addColorStop(1,`rgba(${w},0)`);c.fillStyle=g;c.fill()}
+   let g;
+   LG.forEach(({P,m,k},q)=>{const n=P.length-1,H=P.map(([x,y],i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(n,i+1)],sl=Math.abs((b[1]-a[1])/(b[0]-a[0]||1)),d=Math.min(i,n-i)*3;return m*f*(.45+.75*wob(x,q*1.9))*Math.min(1,Math.sqrt(d/16))/(1+sl*1.1)});
+    const path=(u,v)=>{c.beginPath();P.forEach(([x,y],i)=>i?c.lineTo(x,y-H[i]*u):c.moveTo(x,y-H[i]*u));for(let i=n;i>=0;i--){const [x,y]=P[i];c.lineTo(x,y+(v?Math.min(3.4,H[i]*.42)*(.4+wob(x*2.3,q)):0))}c.closePath()};
+    const y0=Math.min(...P.map(a=>a[1]))-m,y1=Math.max(...P.map(a=>a[1]))+3;path(1,1);g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,D?'#ffffff':'#f6faff');g.addColorStop(.6,D?'#f3f8ff':'#dbe6f6');g.addColorStop(1,D?'#b9cbe2':'#93a9c9');
+    c.shadowColor=D?'#4a668f66':'#00000080';c.shadowBlur=5;c.shadowOffsetY=2;c.fillStyle=g;c.fill();c.shadowColor='transparent';c.shadowBlur=c.shadowOffsetY=0;
+    c.beginPath();P.forEach(([x,y],i)=>i?c.lineTo(x,y-H[i]+.8):c.moveTo(x,y-H[i]+.8));c.lineWidth=1.4;c.lineJoin='round';c.strokeStyle=`rgba(255,255,255,${Math.min(1,f*2)})`;c.stroke()});shown_=deep}
+  function stay(w,D,dt,ns,nr){const on=S.pile!=='off',sn=w==='snow'||w==='sleet',top=w==='sleet'?.4:1;
+   if(on&&S.pile==='full'&&sn)deep=top;else if(on&&sn&&deep<top)deep=Math.min(top,deep+dt/80);else if(!on||!sn||deep>top)deep=Math.max(0,deep-dt/(on?7:1));
+   if(calm&&on&&sn)deep=top*.6;if(deep>0&&(Math.abs(deep-shown_)>.008||heap.d!==D||deep===top&&shown_!==top)){heap.d=D;bake(D)}
+   F.globalAlpha=1;if(deep>0)F.drawImage(heap,0,0);
+   if(!on||!nr){hang=[];hop=[];beads=[];return}
+   // each drop comes down as a short streak, then breaks where it lands: glass, hood, edges of the car, the card
+   const k=w==='sleet'?.4:w==='thunder'?1.4:1,ink=D?'62,92,138':'214,230,255',wet=D?'235,244,255':'205,222,250',mix2=(p,q,u)=>p+(q-p)*u;F.lineCap='round';
+   for(const [kind,n] of [['g',17],['h',15],['e',8],['c',11]]){let m=n*k*dt;while(m>0){if(Math.random()<m){let x,y;const v=Math.random(),u=rnd(.02,.98);
+     if(kind==='g'){y=mix2(119,220,v);x=mix2(mix2(1346,1290,v),mix2(1700,1758,v),u)}else if(kind==='h'){x=mix2(mix2(1290,1256,v),mix2(1760,1790,v),u);const q=(x-1522)/262;y=mix2(230+q*q*4,284-q*q*18,v)}
+     else{const l=LG[kind==='c'?0:[1,2,3,5,6,7][Math.floor(Math.random()*6)]],q=l.P[Math.floor(Math.random()*l.P.length)];x=q[0];y=q[1]}
+     const z=kind==='c'?rnd(.8,1.2):rnd(.5,.95);hop.push({x,y,z,kind,t:-.1,b:kind==='g'?[]:Array.from({length:Math.random()<.4?2:3},()=>[rnd(-62,62)*z,rnd(-150,-70)*z,rnd(1,2)*z])});}m--}}
+   if(hop.length>90)hop.splice(0,hop.length-90);
+   const life=.3;hop=hop.filter(o=>{o.t+=dt;if(!o.on&&o.t>=0){o.on=1;if(o.kind==='g'&&Math.random()<.34||o.kind==='h'&&Math.random()<.16)beads.push({x:o.x,y:o.y,r:rnd(.8,o.kind==='g'?2.1:1.5)*o.z+.35,g:o.kind==='g',t:0,l:rnd(1.6,3.6),v:0,y0:o.y})}return o.t<life});
+   for(const o of hop){if(o.t<0){const d=-o.t*1050,l=34+26*o.z;F.strokeStyle=`rgba(${ink},${.55*o.z+.15})`;F.lineWidth=1+.7*o.z;F.beginPath();F.moveTo(o.x+.13*(d+l),o.y-d-l);F.lineTo(o.x+.13*d,o.y-d);F.stroke();continue}
+    const u=o.t/life,a=1-u;F.strokeStyle=`rgba(${o.kind==='c'?ink:wet},${a*(o.kind==='g'?.38:.6)})`;F.lineWidth=1;const R=(1.5+(o.kind==='g'?7:11)*Math.sqrt(u))*o.z;F.beginPath();F.ellipse(o.x,o.y,R,R*(o.kind==='g'?.8:.3),0,0,7);F.stroke();
+    F.fillStyle=`rgba(${o.kind==='c'?ink:wet},${a*.9})`;for(const [vx,vy,q] of o.b){F.beginPath();F.arc(o.x+vx*o.t,o.y+vy*o.t+330*o.t*o.t,q,0,7);F.fill()}}
+   // drops that stay on the glass and the hood; the heavy ones run down the glass
+   if(beads.length>24)beads.splice(0,beads.length-24);
+   beads=beads.filter(o=>{o.t+=dt;if(o.g){if(!o.v&&o.t>.5&&Math.random()<dt*(o.r>1.6?.3:0)){o.v=rnd(26,60);o.y0=o.y;o.x0=o.x}if(o.v){o.y+=o.v*dt*(.55+.45*Math.sin(o.t*5+o.x));o.x+=(o.x-1522)/250*o.v*.22*dt;if(o.y>223)return false}}else o.y+=dt*1.2;return o.t<o.l});
+   for(const o of beads){const a=Math.min(1,(o.l-o.t)/1.5);if(o.v){F.strokeStyle=`rgba(${wet},${a*.13})`;F.lineWidth=o.r*.9;F.beginPath();F.moveTo(mix2(o.x0,o.x,Math.max(0,1-26/Math.max(1,o.y-o.y0))),Math.max(o.y0,o.y-26));F.lineTo(o.x,o.y);F.stroke()}
+    F.fillStyle=`rgba(${wet},${a*.26})`;F.beginPath();F.ellipse(o.x,o.y,o.r*(o.g?1:1.5),o.r*(o.g?1.2:.7),0,0,7);F.fill();F.fillStyle=`rgba(255,255,255,${a*.5})`;F.beginPath();F.arc(o.x-o.r*.3,o.y-o.r*.35,Math.max(.45,o.r*.34),0,7);F.fill()}
+   // the wet edge of the card, and the drops that hang below it and fall
+   F.strokeStyle=`rgba(${ink},.5)`;F.lineWidth=1.6;F.beginPath();for(let x=96;x<=722;x+=6)x>96?F.lineTo(x,351.6-1.1*wob(x+t0_*9,1)):F.moveTo(x,351.6);F.stroke();t0_+=dt;
+   if(!hang.length)hang=Array.from({length:15},(q,i)=>({x:110+i*42+rnd(-12,12),r:rnd(.6,4),v:0,y:0,g:rnd(.5,1.5)}));
+   for(const o of hang){if(o.v){o.v+=1500*dt;o.y+=o.v*dt;if(o.y>70){o.v=0;o.y=0;o.r=.4;o.x=Math.max(102,Math.min(716,o.x+rnd(-16,16)));o.g=rnd(.5,1.5)}}else{o.r+=o.g*k*dt;if(o.r>4.6)o.v=30}
+    const y=613+o.y+(o.v?6:0),R=o.r,L=o.v?R*1.9:R*1.35;F.globalAlpha=o.v?Math.max(0,1-o.y/70):1;F.beginPath();F.moveTo(o.x-R,y);F.bezierCurveTo(o.x-R,y+L*.9,o.x-R*.6,y+L*1.3,o.x,y+L*1.3);F.bezierCurveTo(o.x+R*.6,y+L*1.3,o.x+R,y+L*.9,o.x+R,y);F.quadraticCurveTo(o.x,y-R*(o.v?2.6:.5),o.x-R,y);F.fillStyle=D?'#6f95c8b0':'#cfe2ffa6';F.fill();F.beginPath();F.arc(o.x-R*.3,y+L*.55,Math.max(.4,R*.26),0,7);F.fillStyle='#ffffffe0';F.fill()}
+   F.globalAlpha=1}
+  let t0_=0;
+  function paint(t,dt){const D=S.day,w=S.wx,k=D?'d':'n';B.clearRect(0,0,1920,720);F.clearRect(0,0,1920,720);
+   // the light of the day: thin where the texts are
+   if(w!=='clear'){const c=w==='snow'||w==='sleet'?'118,140,172':w==='fog'?'150,162,178':w==='cloud'?'128,144,168':'74,92,120',a=D?(w==='cloud'?.2:w==='fog'?.18:.27):(w==='fog'?.12:.07),g=B.createLinearGradient(0,0,0,720);g.addColorStop(0,`rgba(${c},${a*1.5})`);g.addColorStop(.5,`rgba(${c},${a})`);g.addColorStop(1,`rgba(${c},${a*.5})`);B.fillStyle=g;B.fillRect(0,0,1920,720)}
+   else if(D){const g=B.createRadialGradient(1130,-40,0,1130,-40,620+12*Math.sin(t/2600));g.addColorStop(0,'rgba(255,222,150,.75)');g.addColorStop(.25,'rgba(255,230,176,.38)');g.addColorStop(1,'rgba(255,236,200,0)');B.fillStyle=g;B.fillRect(0,0,1920,720)}
+   else for(const o of sr){B.globalAlpha=(.5+.5*(1+Math.sin(t/1000*o.w+o.p))/2)*(1-o.y/420);B.fillStyle='#e6efff';B.beginPath();B.arc(o.x,o.y,o.r,0,7);B.fill()}
+   for(const o of cl){o.x+=o.v*dt;const W=520*o.s;if(o.x>1980)o.x=-W;if(o.x<-W-60)o.x=1960;B.globalAlpha=o.a*(D?(w==='fog'?.8:w==='rain'||w==='thunder'?.62:.8):w==='fog'?.36:.3);B.drawImage(D&&(w==='rain'||w==='thunder'||w==='cloud')?PF.g:PF[k],o.x,o.y,W,220*o.s);if(w==='fog'&&o.y>400){F.globalAlpha=o.a*(D?.5:.2);F.drawImage(PF[k],o.x+240,o.y+70,W,190*o.s)}}
+   if(w==='thunder'){const s=t/1000;if(bolt>s+1)bolt=-9;next-=dt;if(next<0){next=rnd(9,17);bolt=s}const q=s-bolt;if(q<1.1&&!calm){B.globalAlpha=Math.sin(Math.PI*Math.min(1,q/1.1))*(D?.4:.2);const g=B.createRadialGradient(1020,-60,0,1020,-60,820);g.addColorStop(0,'#e4ecff');g.addColorStop(1,'#e4ecff00');B.fillStyle=g;B.fillRect(0,0,1920,720)}}
+   if(w==='snow'){const g=B.createLinearGradient(0,640,0,720);g.addColorStop(0,'#ffffff00');g.addColorStop(1,D?'#ffffffcc':'#dfeaff2e');B.globalAlpha=1;B.fillStyle=g;B.fillRect(0,640,1920,80)}
+   const ns=sn.length*amt,nr=rn.length*amt;stay(w,D,dt,ns,nr);
+   sn.forEach((o,i)=>{o.y+=o.v*dt;o.x+=(14+Math.sin(t/1000*o.w+o.p)*(12+o.z*22))*dt;if(o.y>740)flake(o);if(o.x>1990)o.x=-40;if(i>=ns)return;const c=o.z>.72?F:B;c.globalAlpha=o.a*(D?1:o.z>.72?.8:.9)*Math.min(1,Math.max(0,(735-o.y)/60));c.drawImage(FL[k],o.x-o.r/2,o.y-o.r/2,o.r,o.r)});
+   const sl=.13;rn.forEach((o,i)=>{o.y+=o.v*dt;o.x-=o.v*sl*dt;if(o.y>o.g){if(i<nr&&o.z>.35&&rp.length<44)rp.push({x:o.x,y:o.g,t:0,z:o.z});drop(o)}if(i>=nr)return;const c=o.z>.7?F:B;c.globalAlpha=o.a*(D?.6:.85);c.setTransform(1,0,-sl,1,o.x+o.l*sl,o.y-o.l);c.drawImage(DR[k],-1.2-o.z*.6,0,2.4+o.z*1.2,o.l)});B.setTransform(1,0,0,1,0,0);F.setTransform(1,0,0,1,0,0);
+   rp=rp.filter(o=>(o.t+=dt)<.5);B.strokeStyle=D?'#4a6690':'#c4dcff';B.lineWidth=1.3;for(const o of rp){B.globalAlpha=(1-o.t/.5)*(D?.4:.42);B.beginPath();B.ellipse(o.x,o.y,3+o.t*(28+o.z*26),1+o.t*(7+o.z*7),0,0,7);B.stroke()}
+   B.globalAlpha=F.globalAlpha=1;clean=false}
+  return{again(){make();shown_=-1},fresh(v){deep=v;shown_=-1;hang=[]},frame(t){if(S.view!=='home'||S.obd||!(st.classList.contains('v0')||st.classList.contains('sld'))){last=0;return}
+   const go=S.spd>=5;if(S.sky==='off'||S.sky==='stop'&&go){if(!clean){B.clearRect(0,0,1920,720);F.clearRect(0,0,1920,720);clean=true}of='';deep=0;return}
+   const id=S.wx+S.day;if(calm&&id===of)return;if(id!==of){if(of.slice(0,2)!==id.slice(0,2))start(S.wx);of=id;last=0}
+   if(t-last<30)return;const dt=last?Math.min(.06,(t-last)/1000):.016;last=t;amt+=((go?S.wx==='snow'?.5:.4:1)-amt)*Math.min(1,dt*1.5);paint(t,dt)}}})();
+
+ // ---- the car's own navigation; over it, at the bottom right, what plays (NaviStrip.java)
+ const navi=(()=>{const b=$('stp'),c=b.firstElementChild.getContext('2d');let x0,y0,gone=0;const pt=e=>rot?[e.clientY,-e.clientX]:[e.clientX,e.clientY];
+  b.addEventListener('pointerdown',e=>{[x0,y0]=pt(e);gone=0;b.setPointerCapture(e.pointerId)});
+  b.addEventListener('pointerup',e=>{if(x0===undefined)return;const [x,y]=pt(e),dx=(x-x0)/zoom,dy=(y-y0)/zoom;x0=undefined;if(dx>60||dy>30){gone=1;b.classList.add('off');say('노래 띠를 치웠어요. 내비를 다시 열면 나와요')}else if(Math.abs(dx)>24||Math.abs(dy)>24)gone=1});
+  b.addEventListener('click',()=>{if(gone){gone=0;return}say(`차에서는 ${{carplay:'카플레이',bt:'블루투스 음악',radio:'라디오'}[S.src]} 화면이 열려요`)});
+  $('nho').onclick=()=>view('home');$('nv').onclick=()=>say('차에서는 순정 내비가 그대로 동작해요');
+  return{draw(){const n=now();b.querySelector('b').textContent=n.t;b.querySelector('span').textContent=n.a;b.setAttribute('aria-label',`${n.t}, ${n.a}. 누르면 재생 중인 앱 열기`);c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,92,92);cover(c,n,0,0,92,0,1)},open(){b.classList.remove('off');this.draw()}}})();
+ const view=v=>{S.view=v;if(v!=='navi')S.find=false;S.pick=-1;S.win=S.all=false;theme();mt=0;if(v==='side')side.menus.flash(2000);if(v==='navi')navi.open();ups.forEach(f=>f())};
+ // ---- the side launcher (SideWidgetOverlayView, Deck, MusicPage, DialPage, CarPage): the same drawings, one panel
+ const side=(()=>{const pn=$('pn'),near=(i,p,n)=>{let d=((i-p)%n+n)%n;return d>n/2?d-n:d};let lock='';
+  function deck(el,vert,key,on){const ps=[...el.children],n=ps.length,sz=vert?720:640,mk=document.createElement('div');mk.className='mk '+(vert?'v':'h');mk.innerHTML='<i></i>'.repeat(n);el.append(mk);let pos=S[key],raf,x0,y0,from,drag=0,t0,hide;
+   const put=()=>{ps.forEach((q,i)=>{const d=near(i,pos,n);q.style.display=Math.abs(d)<.999?'':'none';q.style.transform=vert?`translateY(${d*sz}px)`:`translateX(${d*sz}px)`});const c=((Math.round(pos)%n)+n)%n;[...mk.children].forEach((b,i)=>b.classList.toggle('on',i===c))};
+   const flash=ms=>{mk.classList.add('show');clearTimeout(hide);hide=setTimeout(()=>mk.classList.remove('show'),ms)};
+   const glide=to=>{cancelAnimationFrame(raf);const a=pos,b=performance.now();const f=t=>{const u=Math.min(1,(t-b)/260);pos=a+(to-a)*(1-Math.pow(1-u,2.6));if(u<1){put();raf=requestAnimationFrame(f)}else{const p=((Math.round(to)%n)+n)%n;pos=p;put();if(p!==S[key]){S[key]=p;on&&on(p)}}};raf=requestAnimationFrame(f)};
+   const pt=e=>rot?[e.clientY,-e.clientX]:[e.clientX,e.clientY];
+   el.addEventListener('pointerdown',e=>{if(vert)lock='';[x0,y0]=pt(e);drag=0;t0=e.timeStamp},true);
+   addEventListener('pointermove',e=>{if(x0===undefined)return;const [x,y]=pt(e),dx=(x-x0)/zoom,dy=(y-y0)/zoom,m=vert?dy:dx,o=vert?dx:dy;if(!drag){if(lock||Math.abs(m)<=12||Math.abs(m)<=Math.abs(o)*1.15)return;lock=key;drag=1;cancelAnimationFrame(raf);from=pos+m/sz}pos=Math.max(S[key]-1,Math.min(S[key]+1,from-m/sz));put();flash(9999)});
+   const up=e=>{if(x0===undefined)return;const [x,y]=pt(e),m=(vert?y-y0:x-x0)/zoom,v=m/Math.max(1,e.timeStamp-t0);x0=undefined;if(!drag)return;drag=0;pn.dataset.drag=1;setTimeout(()=>delete pn.dataset.drag,30);glide(S[key]+(Math.abs(m)>sz*.15||Math.abs(v)>.45?(m<0?1:-1):0));flash(1400)};
+   addEventListener('pointerup',up);addEventListener('pointercancel',up);
+   put();return{go:i=>{if(i!==S[key])glide(pos+near(i,pos,n))},flash,ps}}
+  pn.addEventListener('click',e=>{if(pn.dataset.drag){e.stopPropagation();e.preventDefault()}},true);
+  const ga=[...document.querySelectorAll('.sga')],KD=[2,0,1];ga.forEach((q,i)=>{q.innerHTML=`<canvas width="936" height="936"></canvas><b style="left:26px;top:22px">${['SPEED &amp; RPM','SPEED','RPM'][i]}</b><b style="left:60px;top:641px">하이브리드 배터리</b><b style="right:60px;top:641px;font-weight:400">17.4 km/L</b><u></u>`});
+  const menus=deck($('sd'),true,'sm'),dial=deck($('sg'),false,'sg',p=>{if(p)S.gl=p}),car=deck($('sc'),false,'sc');
+  // music: left / right is the next source
+  {const ord=['carplay','bt','radio'],hi=$('shi'),m=$('smb');let x0,y0,v=0,tm;const pt=e=>rot?[e.clientY,-e.clientX]:[e.clientX,e.clientY],at=()=>ord.indexOf(S.src),nx=d=>(at()+d+3)%3,show=(i,ms)=>{[...hi.children].forEach((b,k)=>b.classList.toggle('on',k===i));hi.classList.add('show');clearTimeout(tm);tm=setTimeout(()=>hi.classList.remove('show'),ms)};
+   $('smu').addEventListener('pointerdown',e=>{[x0,y0]=pt(e);v=0});
+   addEventListener('pointermove',e=>{if(x0===undefined)return;const [x,y]=pt(e),dx=(x-x0)/zoom,dy=(y-y0)/zoom;if(!v){if(lock||Math.abs(dx)<=12||Math.abs(dx)<=Math.abs(dy)*1.15)return;v=1;lock='src';m.style.transition='none'}const t=Math.max(-140,Math.min(140,dx*.45));m.style.transform=`translateX(${t}px)`;m.style.opacity=1-Math.abs(t)/280;show(Math.abs(dx)>60?nx(dx<0?1:-1):at(),1500)});
+   const up=e=>{if(x0===undefined)return;const dx=(pt(e)[0]-x0)/zoom;x0=undefined;if(!v)return;v=0;pn.dataset.drag=1;setTimeout(()=>delete pn.dataset.drag,30);m.style.transition='transform .22s,opacity .22s';m.style.transform='';m.style.opacity='';if(Math.abs(dx)>60){const i=nx(dx<0?1:-1);S.src=ord[i];music();document.querySelectorAll('#cSrc button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.src));show(i,1500)}else hi.classList.remove('show')};
+   addEventListener('pointerup',up);addEventListener('pointercancel',up)}
+  const open=()=>say(`차에서는 ${{carplay:'카플레이',bt:'블루투스 음악',radio:'라디오'}[S.src]} 전체 화면이 열려요`);
+  $('sar').onclick=$('srp').onclick=open;$('sm').onclick=()=>say('차에서는 내비게이션이 전체 화면으로 열려요');$('spv').onclick=()=>$('prev').click();$('snx').onclick=()=>$('next').click();$('spl').onclick=()=>$('play').click();
+  $('sse').onclick=()=>{S.season=S.season==='winter'?'summer':'winter';theme();car.go(0)};
+  $('sc').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)document.querySelector(`#tiles [data-t="${b.dataset.t}"]`)?.click()});
+  const copy=(to,from,a,b,c,d)=>{const g=to.getContext('2d');g.clearRect(0,0,to.width,to.height);c?g.drawImage(from,0,0,a,b,0,0,c,d):g.drawImage(from,0,0,to.width,to.height)};let keys=[],kf=0;
+  return{menus,dial,
+   tiles(){[0,1].forEach(pg=>{car.ps[pg].innerHTML=[...$('tiles').children].slice(pg*8,pg*8+8).map((b,j)=>{const q=b.cloneNode(true);q.classList.add('stl');q.style.left=(j%2?326:16)+'px';q.style.top=134+Math.floor(j/2)*140+'px';return q.outerHTML}).join('')})},
+   music(){$('sti').textContent=$('song').dataset.t;$('ssr').textContent=$('src').dataset.n;$('sar').style.backgroundImage=$('art').style.backgroundImage;const a=$('srp'),b=$('rpic');a.className=b.className;a.style.cssText=b.style.cssText;a.innerHTML=b.innerHTML;for(const [x,y] of [['spv','prev'],['spl','play'],['snx','next']])$(x).firstChild.innerHTML=$(y).firstChild.innerHTML},
+   theme(){$('sse').innerHTML=`<i>${ico(S.season==='winter'?'rear_defrost':'ac').replace(/#1e252d/g,'#f8fafc')}</i>${S.season==='winter'?'겨울 배치':'여름 배치'}`},
+   frame(k){if(S.view!=='side')return;const on=q=>q.style.display!=='none',m=menus.ps;
+    if(on(m[0])&&!two()){const c=m[0].querySelector('canvas'),f=1192/1384;c.getContext('2d').drawImage($('mc'),0,0,1224*f,1192,0,0,1224,1384)}
+    if(on(m[1])){copy($('seq'),$('eq'));copy($('ssc'),$('scale'))}
+    if(on(m[2])){if(on(dial.ps[0]))copy(dial.ps[0].firstElementChild,$('k'));const g0=S.gm;let drew=0;ga.forEach((q,i)=>{if(!on(q))return;const kk=k.replace(/,\d(,\d+)$/,'$1');if(keys[i]===kk)return;keys[i]=kk;S.gm=KD[i];gauge();drew=1;copy(q.firstElementChild,$('g'));q.lastElementChild.innerHTML=[0,1,2,3,4,5,6,7].map(j=>`<i${j<S.soc?' class="f"':''}></i>`).join('')});if(drew){S.gm=g0;gauge()}}}}})();
+ // ---- the second page: values of the OBD adapter (ObdPage.java); here they follow the sliders
+ const obd=(()=>{const U='rpm boost coolant iat load thr cat timing fuel volt atf gear hevSoc batKw batT range'.split(' ');
+  // id, name, unit, digits, card, lowest and highest value of the bar
+  const I=[['rpm','엔진 회전수','rpm',0,'e',0,8000,0],['boost','부스트','bar',2,'e',-1,1.5,0],['coolant','냉각수 온도','°C',0,'e',0,130,0],['oilT','엔진오일 온도','°C',0,'e',0,140,0],['iat','흡기 온도','°C',0,'e',0,80,0],['load','엔진 부하','%',0,'e',0,100,0],['thr','스로틀','%',0,'e',0,100,0],['cat','촉매 온도','°C',0,'e',0,1000,0],
+   ['timing','점화 시기','°',1,'e',-20,60,0],['engNm','엔진 토크','Nm',0,'e',0,350,0],['engPs','엔진 출력','마력',0,'e',0,200,0],['torque','엔진 토크 비율','%',0,'e',-25,125,0],['map','흡기 압력','kPa',0,'e',0,250,0],['boostUp','터보 압력','bar',2,'e',-0.5,1.8,0],['boostTo','터보 목표 압력','bar',2,'e',-1,1.8,0],['maf','공기 유량','g/s',1,'e',0,200,0],
+   ['rail','연료 분사 압력','MPa',1,'e',0,40,0],['railLow','저압 연료 압력','kPa',0,'e',0,800,0],['stft','연료 보정(단기)','%',1,'e',-25,25,0],['ltft','연료 보정(장기)','%',1,'e',-25,25,0],['trimS','후단 보정(단기)','%',1,'e',-25,25,0],['trimL','후단 보정(장기)','%',1,'e',-25,25,0],['lam','실제 공연비','λ',2,'e',0.5,1.5,0],['lamT','목표 공연비','λ',2,'e',0.5,1.5,0],
+   ['o2v','후단 산소센서','V',2,'e',0,1.3,0],['fuelRate','연료 소비량','L/h',1,'e',0,30,0],['absLoad','절대 부하','%',0,'e',0,200,0],['thrCmd','스로틀 지시값','%',0,'e',0,100,0],['pedD','가속 페달 센서','%',0,'e',0,100,0],['knock','노킹 보정','°',1,'e',0,10,0],['misE','실화 횟수','회',0,'e',,,0],['coolant2','냉각수 온도 2','°C',0,'e',0,130,0],
+   ['egr','EGR 밸브','%',0,'e',0,100,0],['egrT','EGR 온도','°C',0,'e',0,400,0],['exh','배기 유량','kg/h',0,'e',0,700,0],['fric','엔진 마찰 토크','%',0,'e',0,50,0],['purge','증발가스 밸브','%',0,'e',0,100,0],['evap','증발가스 압력','Pa',0,'e',-2000,2000,0],['baro','대기압','kPa',0,'e',60,110,0],['fuelSys','연료 제어 상태','',0,'e',,,0],
+   ['runE','엔진 가동 시간','분',0,'e',,,0],['engH','엔진 누적 가동','시간',0,'e',,,0],['hevSoc','하이브리드 배터리','%',0,'t',0,100,1],['batKw','하이브리드 배터리 출력','kW',1,'t',-50,50,1],['batT','하이브리드 배터리 온도','°C',0,'t',-20,70,1],['batTmin','하이브리드 배터리 최저 온도','°C',0,'t',-20,70,1],['batV','하이브리드 배터리 전압','V',0,'t',200,320,1],['batA','하이브리드 배터리 전류','A',1,'t',-150,150,1],
+   ['cellMax','하이브리드 셀 최고 전압','V',2,'t',2.5,4.3,1],['cellMin','하이브리드 셀 최저 전압','V',2,'t',2.5,4.3,1],['cellDiff','하이브리드 셀 전압 차이','V',2,'t',0,0.3,1],['chgMax','하이브리드 충전 가능 출력','kW',0,'t',0,70,1],['disMax','하이브리드 방전 가능 출력','kW',0,'t',0,70,1],['motKw','모터 출력','kW',1,'t',-50,50,1],['motNm','모터 토크','Nm',0,'t',-264,264,1],['motRpm','모터 회전수','rpm',0,'t',0,8000,1],
+   ['motT','모터 온도','°C',0,'t',0,160,1],['hsgRpm','시동 모터 회전수','rpm',0,'t',0,18000,1],['hsgT','시동 모터 온도','°C',0,'t',0,160,1],['gcuT','전력 변환기 온도','°C',0,'t',0,110,1],['invV','인버터 전압','V',0,'t',200,320,1],['clutch','엔진 클러치 압력','bar',1,'t',0,15,1],['pumpRpm','전기 워터펌프','rpm',0,'t',0,4000,1],['oilPump','전기 오일펌프','rpm',0,'t',0,4000,1],
+   ['compRpm','에어컨 압축기','rpm',0,'t',0,5000,1],['praT','하이브리드 배터리 릴레이 온도','°C',0,'t',0,90,1],['insul','하이브리드 배터리 절연 저항','kΩ',0,'t',,,1],['chgKwh','하이브리드 배터리 누적 충전','kWh',0,'t',,,1],['disKwh','하이브리드 배터리 누적 사용','kWh',0,'t',,,1],['batH','하이브리드 배터리 사용 시간','시간',0,'t',,,1],['speed','속도','km/h',0,'',0,220,2],['accel','가속 페달','%',0,'',0,100,2],
+   ['eco','순간 연비','km/L',1,'',0,30,2],['range','주행가능거리','km',0,'',0,900,2],['trip','이번 주행 거리','km',1,'',,,2],['time','이번 운행 시간','분',0,'',,,2],['odo','누적 주행거리','km',0,'',,,2],['fuel','연료 잔량','%',0,'t',0,100,2],['fuelL','연료량','L',0,'t',0,67,2],['volt','12V 배터리 전압','V',1,'t',10,16,2],
+   ['gear','변속 단수','단',0,'t',,,2],['gearTo','목표 단수','단',0,'t',,,2],['atf','미션오일 온도','°C',0,'t',0,140,2],['inRpm','변속기 입력 회전수','rpm',0,'t',0,8000,2],['outRpm','변속기 출력 회전수','rpm',0,'t',0,8000,2],['awdNm','뒷바퀴 구동 힘','Nm',0,'t',0,600,2],['tpFl','공기압 앞 왼쪽','psi',0,'',20,50,3],['tpFr','공기압 앞 오른쪽','psi',0,'',20,50,3],
+   ['tpRl','공기압 뒤 왼쪽','psi',0,'',20,50,3],['tpRr','공기압 뒤 오른쪽','psi',0,'',20,50,3],['ttFl','타이어 온도 앞 왼쪽','°C',0,'',-20,90,3],['ttFr','타이어 온도 앞 오른쪽','°C',0,'',-20,90,3],['ttRl','타이어 온도 뒤 왼쪽','°C',0,'',-20,90,3],['ttRr','타이어 온도 뒤 오른쪽','°C',0,'',-20,90,3],['amb','외기온','°C',0,'',-30,50,3],['ventT','송풍구 온도(위)','°C',0,'',0,60,3],
+   ['footT','송풍구 온도(발밑)','°C',0,'',0,60,3],['door','문','',0,'',,,3],['trunk','트렁크','',0,'',,,3],['epb','주차 브레이크','',0,'',,,3],['beltD','운전석 안전벨트','',0,'',,,3],['beltP','조수석 안전벨트','',0,'',,,3],['dtc','고장코드','',0,'',,,3],['clr','코드 지운 뒤 거리','km',0,'',,,3],
+   ['warm','지운 뒤 예열 횟수','회',0,'',,,3],['milKm','경고등 켠 뒤 거리','km',0,'',,,3],['none','비워 두기','',0,'',,,9]];
+  const PT=['엔진','하이브리드','주행·변속','차체·타이어'],of=n=>I.filter(q=>q[7]===n),po=id=>by[id][7]>3?0:by[id][7];let part=0;
+  const by={};I.forEach(q=>by[q[0]]=q);if(!S.slots||S.slots.length!==16||S.slots.some(q=>!by[q]))S.slots=[...U];if(S.pick===undefined)S.pick=-1;S.win=false;
+  const box=$('obd'),pk=$('opk'),hm=[...document.querySelectorAll('.hm')],lim=(v,a,b)=>Math.max(a,Math.min(b,v)),t1=performance.now();
+  const gr=()=>S.gr&&S.gr!=='auto'?S.gr:S.spd<1?'P':'D';
+  function more(r,off,ld,mp,T){const A=off?lim(S.spd*.6,1.6,60):-18,mr=S.spd*36.6,nm=mr>1?lim(A*262/1000*9549/mr,-120,200):0,g=gr()==='D'?lim(1+Math.floor(S.spd/22),1,6):0,B=S.bad==='true'&&!gone;
+   return{oilT:off?71:92,engNm:off?0:ld*.92*3.5,engPs:off?0:ld*.92*3.5*r/7022,boostUp:(mp-100)/100,boostTo:off?-.07:(mp-98)/100,railLow:off?358:412,trimS:.8,trimL:-.8,lam:off?1.03:1,lamT:1,o2v:off?1.25:.72,absLoad:off?0:ld*1.3,thrCmd:off?11:ld*.6,pedD:off?15:15+ld*.5,knock:off?0:.4,misE:0,coolant2:63,egr:off?0:lim(24-ld*.2,0,24),egrT:off?52:138,exh:off?0:r*ld/1100,fric:off?0:9,purge:off?0:18,evap:off?145:-310,fuelSys:off?'엔진 쉬는 중':'정상 제어',runE:off?0:12+T,engH:1486,
+    batTmin:25,cellMax:3.64,cellMin:3.62,cellDiff:.02,chgMax:49,disMax:64,motKw:nm*mr/9549,motNm:nm,motRpm:mr,motT:46,hsgRpm:r*2.5,hsgT:41,gcuT:38,invV:260,clutch:off?0:5.8,pumpRpm:1920,oilPump:0,compRpm:S.season==='summer'?2300:0,praT:28,insul:1000,chgKwh:4204,disKwh:4015,batH:1742,gearTo:g||undefined,inRpm:mr,outRpm:mr/[1,4.6,2.8,1.9,1.4,1,.77][g||0],awdNm:off?0:lim(ld*1.8,0,300),
+    tpFl:36,tpFr:36,tpRl:35,tpRr:36,ttFl:31,ttFr:32,ttRl:29,ttRr:30,ventT:26,footT:38,door:'모두 닫힘',trunk:'닫힘',epb:S.spd<1&&gr()==='P'?'걸림':'풀림',beltD:'맴',beltP:'맴',dtc:B?'1개 있음':'없음',warm:gone?0:58,milKm:B?12:0}}
+  function val(){const r=S.rpm,off=r<50,ld=off?0:lim(18+(r-800)/62+(S.mode==='SPORT'?8:0),12,96),mp=off?101:38+ld*1.55,T=(performance.now()-t1)/60000;
+   return{rpm:r,boost:(mp-101)/100,coolant:84,iat:31,load:ld,thr:off?0:ld*.55,cat:off?380:430+ld*3.1,timing:off?'엔진 꺼짐':22-ld*.18,torque:off?0:ld*.92,map:mp,maf:off?0:r*ld/6200,rail:off?4:6+ld*.24,stft:off?0:1.6,ltft:off?0:-2.3,fuelRate:off?0:r*ld/16500,baro:101,fuel:62,fuelL:41,volt:14.2,atf:78,hevSoc:61,gear:gr()==='D'?lim(1+Math.floor(S.spd/22),1,6):gr(),batT:27,batV:262,batA:off?lim(S.spd*.6,1.6,60):-18,batKw:(off?lim(S.spd*.6,1.6,60):-18)*.262,speed:S.spd,accel:off?lim(S.spd/8,0,20):ld*.5,eco:off||S.spd<4?undefined:Math.min(99.9,S.spd/(r*ld/16500)),range:512,trip:24.4,time:43+T,odo:48214,amb:parseFloat(WX[S.wx]),clr:1832,...more(r,off,ld,mp,T)}}
+  const txt=(q,v)=>typeof v==='string'?v:v===undefined?'--':Math.abs(v)>=1000?num(Math.round(v)):(q[3]?v.toFixed(q[3]).replace(/^-(0\.0*)$/,'$1'):String(Math.round(v)));
+  const warn=(id,v)=>(id==='rpm'&&v>=6500)||(id==='coolant'&&v>=112)||(id==='atf'&&v>=120)?'h':(id==='dtc'&&v!=='없음')||(id==='fuel'&&v<12)||(id==='volt'&&v<11.8)?'w':'';
+  function card(V,a,g,n){const ids=S.slots.slice(a,a+8);let h=`<h2>${ids.filter(i=>i!=='none'&&by[i][4]!==g).length<4?n:'차량 정보'}</h2>`;
+   ids.forEach((id,i)=>{const q=by[id],v=V[id],w=warn(id,v),t=txt(q,v),u=typeof v==='string'||v===undefined?'':`<u>${q[2]}</u>`,lab=id==='none'?'빈 칸':`${q[1]} ${t}${typeof v==='number'?q[2]:''}`,at=`data-k="${a+i}" aria-label="${lab}, 길게 누르면 항목 변경"`;
+    if(i<2){let bar='';if(q[5]!==undefined&&id!=='none'){const z=q[5]>=0?0:-q[5]/(q[6]-q[5]),p=lim((v-q[5])/(q[6]-q[5]),0,1);bar=`<s><i style="left:${Math.min(z,p)*534}px;width:${Math.max(0,Math.abs(p-z)*534)}px${w?`;background:var(--o${w==='h'?'r':'w'})`:v<0?';background:#94a3b8':''}"></i></s>`}
+     h+=`<button class="om" ${at} style="top:${60+81*i}px">${id==='none'?'':`<span>${q[1]}${id==='fuel'&&V.fuelL?`&nbsp; ${V.fuelL} L`:''}</span><b class="${w}">${t}${u}</b>${bar}`}</button>`}
+    else h+=`<button class="ot" ${at} style="left:${18+(i%2)*284}px;top:${224+Math.floor((i-2)/2)*106}px${id==='none'?';background:none;box-shadow:none':''}">${id==='none'?'':`<span>${q[1]}</span><b class="${w}">${t}${u}</b>`}</button>`});return h}
+  const TY=[[36,31,5,132],[36,32,405,132],[35,29,5,326],[36,30,405,326]];
+  // the check: the app asks the car once, a window shows how far it is, then every value with a verdict (Check.java)
+  let ph=0,pr=0,found=[],ask=-1,wait=false,tick=0,grp=0,sure=false,clr=false,gone=false,word='';const GR=['고장 진단','엔진','하이브리드','변속·차체'];
+  const tabs=(l,on,mk)=>l.map((t,i)=>`<button class="kpt${i===on?' on':''}${mk&&mk[i]?' kpw':''}" data-p="${i}" style="left:${258+i*176}px">${t}${mk&&mk[i]?' '+mk[i]:''}</button>`).join('');
+  const STEP=[[0,'점검을 준비하는 중'],[12,'블루투스를 확인하는 중'],[18,'OBD 어댑터에 연결하는 중'],[25,'차에 연결하는 중'],[36,'차량 값을 읽는 중']];
+  function judge(){const V=val(),off=V.rpm<300,B=S.bad==='true',F=B&&!gone,o=[],f=(v,d)=>v.toFixed(d).replace(/^-(0\.?0*)$/,'$1');let g=0;
+   const add=(n,t,v,w)=>o.push([v,n,t,w,g]),fm=(v,u,d)=>(Math.abs(v)>=1000?num(Math.round(v)):f(v,d))+u,rg=(n,v,u,d,a,b,c,e,w)=>add(n,fm(v,' '+u,d),v>=a&&v<=b?0:v>=c&&v<=e?2:1,w),io=(n,v,u,d,w)=>add(n,typeof v==='string'?v:fm(v,u,d),2,w);
+   add('저장된 고장코드',F?'1개 P0420':'없음',F?1:0,'없어야 정상이에요');add('대기 중 고장코드','없음',0,'없어야 정상이에요. 한 번 감지됐지만 아직 확정되지 않은 코드예요');add('영구 고장코드','없음',0,'없어야 정상이에요');
+   add('엔진 경고등',F?'켜짐':'꺼짐',F?1:0,'꺼져 있어야 정상이에요');add('배출가스 자가진단',gone?'5개 진행 전':B?'1개 진행 전':'모두 완료',B||gone?2:0,'고장코드를 지운 뒤에는 며칠 주행해야 모두 완료돼요');add('차량 응답','50/51개',0,'차가 있다고 알린 값 가운데 실제로 답한 개수예요');add('실화 횟수','없음',0,'엔진이 헛도는 횟수예요. 정상 차에서도 가끔 몇 번 세어져요');io('코드 지운 뒤 거리',gone?0:V.clr,' km',0,'고장코드를 마지막으로 지운 뒤 달린 거리라 판정하지 않아요');add('경고등 켜고 달린 거리',F?'12 km':'0 km',F?1:0,'경고등이 꺼져 있으면 0 km가 정상이에요');io('지운 뒤 예열 횟수',V.warm,'회',0,'고장코드를 지운 뒤 엔진이 식었다가 예열된 횟수예요. 255에서 멈춰요');
+   g=1;rg('냉각수 온도',B?119:V.coolant,'°C',0,-40,108,-40,114,'예열되면 보통 80~105 °C예요');rg('엔진오일 온도',V.oilT,'°C',0,-40,125,-40,140,'예열되면 보통 80~120 °C예요');rg('흡기 온도',V.iat,'°C',0,-40,65,-40,90,'보통 바깥보다 조금 높고 65 °C 이하예요');rg('엔진 회전수',V.rpm,'rpm',0,0,6500,0,6800,off?'하이브리드라 멈춰 있을 때 0이어도 정상이에요':'보통 6,500 rpm 이하예요');
+   rg('단기 연료 보정',V.stft,'%',1,-10,10,-20,20,'보통 ±10 % 안이에요');rg('장기 연료 보정',V.ltft,'%',1,-10,10,-20,20,'보통 ±10 % 안이에요');off?rg('흡기 압력',V.map,'kPa',0,V.baro-6,V.baro+6,20,250,'엔진이 멈추면 대기압과 같아야 해요'):rg('흡기 압력',V.map,'kPa',0,15,250,10,280,'주행에 따라 15~250 kPa로 변해요');rg('대기압',V.baro,'kPa',0,85,106,70,110,'평지에서는 보통 100 kPa 안팎이에요');
+   rg('공기 유량',V.maf,'g/s',1,off?0:.8,off?1:400,0,500,off?'엔진이 멈추면 0이 정상이에요':'엔진이 돌면 0보다 커야 해요');rg('연료 분사 압력',V.rail,'MPa',1,off?0:3,40,0,45,off?'엔진이 멈춰도 압력이 남아 있을 수 있어요':'엔진이 돌면 보통 3~40 MPa예요');rg('저압 연료 압력',V.railLow,'kPa',0,0,800,0,1000,'탱크 쪽 펌프 압력이에요. 보통 300~600 kPa예요');if(!off)rg('노킹 보정',V.knock,'°',1,0,4,0,12,'점화를 늦춘 정도예요. 0에 가까울수록 좋아요');add('인젝터 보정','0.99~1.00',0,'실린더 4개의 분사량 보정이에요. 1.00에 가까울수록 고른 거예요');rg('촉매 온도',V.cat,'°C',0,-40,900,-40,1000,'주행 중 보통 300~900 °C예요');if(!off)add('목표 공연비','1.00',0,'보통 1.0 안팎이에요');
+   rg('스로틀 센서 차이',.4,'%',1,0,5,0,100,'센서 두 개가 거의 같은 값을 내야 해요');rg('가속 페달 센서 차이',.2,'%',1,0,4,0,100,'센서 두 개의 비율이 서로 맞아야 해요');io('엔진 토크',V.engNm,' Nm',0,'지금 엔진이 내는 힘이에요. 하이브리드라 엔진이 쉬면 0이에요');if(!off)io('엔진 출력',V.engPs,'마력',0,'토크와 회전수로 계산한 값이에요');io('엔진 부하',V.load,' %',0,'지금 얼마나 힘을 쓰는지예요');io('절대 부하',V.absLoad,' %',0,'배기량에 견준 흡입 공기량이에요');rg('터보 압력',V.boostUp,'bar',2,-1,1.8,-1,2.2,'대기압보다 얼마나 높은지예요. 힘을 쓸 때 올라가요');io('터보 목표 압력',V.boostTo,' bar',2,'엔진이 원하는 압력이에요. 음수는 터보가 필요 없다는 뜻이에요');if(!off){io('점화 시기',V.timing,'°',1,'상황에 따라 계속 바뀌어요');rg('실제 공연비',V.lam,'',2,.75,1.3,.6,2,'보통 1.0 안팎이고, 가속할 때 낮고 감속할 때 높아요')}
+   io('냉각수 온도 2',V.coolant2,' °C',0,'두 번째 센서예요. 라디에이터 쪽이라 더 낮은 것이 보통이에요');io('후단 산소센서',V.o2v,' V',2,'촉매 뒤 센서예요. 엔진이 돌면 보통 0.1~0.9 V예요');rg('후단 보정(단기)',V.trimS,'%',1,-10,10,-25,25,'보통 ±10 % 안이에요');rg('후단 보정(장기)',V.trimL,'%',1,-10,10,-25,25,'보통 ±10 % 안이에요');io('EGR 밸브',V.egr,' %',0,'배기가스를 다시 넣는 밸브의 지시값이에요');io('EGR 온도',V.egrT,' °C',0,'다시 들어가는 배기가스의 온도예요');io('증발가스 밸브',V.purge,' %',0,'연료 탱크의 증기를 태우는 밸브의 지시값이에요');io('증발가스 압력',V.evap,' Pa',0,'연료 탱크 쪽 압력이에요. 0 근처에서 오르내려요');io('배기 유량',V.exh,' kg/h',0,'엔진이 멈추면 0이에요');
+   g=2;rg('12V 배터리 전압',B?11.5:V.volt,'V',1,12.4,15.2,11.8,15.5,'보통 12.4~15.2 V. 충전 중에는 14 V대가 많아요');rg('하이브리드 배터리',V.hevSoc,'%',0,25,85,15,95,'보통 25~85 %에서 오르내려요');rg('하이브리드 배터리 전압',V.batV,'V',0,215,305,200,312,'하이브리드 배터리는 보통 215~305 V예요');rg('하이브리드 배터리 최고 온도',V.batT,'°C',0,0,45,-20,55,'보통 0~45 °C. 겨울에 처음 탈 때는 더 낮을 수 있어요');add('하이브리드 배터리 셀 72개','3.62~3.64 V',0,'셀 전압이 서로 0.10 V 안에 모여 있으면 고른 편이에요');rg('하이브리드 배터리 절연 저항',V.insul,'kΩ',0,500,65000,100,65000,'보통 1,000 kΩ예요. 많이 낮아지면 정비소에서 확인하세요');rg('구동 모터 온도',V.motT,'°C',0,-40,120,-40,150,'보통 120 °C 이하예요');rg('시동 모터(HSG) 온도',V.hsgT,'°C',0,-40,120,-40,150,'보통 120 °C 이하예요');rg('전력 변환기 온도',V.gcuT,'°C',0,-40,85,-40,100,'보통 85 °C 이하예요');add('전기 워터펌프','1,920 rpm',0,'지시한 회전수와 실제 회전수가 비슷해야 해요');
+   io('하이브리드 배터리 누적 사용',V.disKwh,' kWh',0,'지금까지 하이브리드 배터리가 내준 전기의 합이에요. 판정하지 않아요');rg('하이브리드 배터리 최저 온도',V.batTmin,'°C',0,0,45,-20,55,'가장 차가운 자리예요. 최고 온도와 5 °C 안쪽이면 좋아요');io('하이브리드 충전 가능 출력',V.chgMax,' kW',0,'지금 하이브리드 배터리가 받을 수 있는 힘이에요. 추우면 줄어요');io('하이브리드 방전 가능 출력',V.disMax,' kW',0,'지금 하이브리드 배터리가 낼 수 있는 힘이에요. 추우면 줄어요');rg('인버터 전압',V.invV,'V',0,200,420,100,450,'하이브리드 배터리 전압과 비슷해야 해요');io('구동 모터 회전수',V.motRpm,' rpm',0,'서 있으면 0이에요');io('구동 모터 토크',V.motNm,' Nm',0,'양수는 밀어 주는 힘, 음수는 회생제동이에요');io('시동 모터(HSG) 회전수',V.hsgRpm,' rpm',0,'엔진에 벨트로 물려 같이 돌아요');io('엔진 클러치 압력',V.clutch,' bar',1,'엔진과 모터를 붙이는 클러치예요');io('하이브리드 배터리 릴레이 온도',V.praT,' °C',0,'하이브리드 배터리 연결 장치의 온도예요');io('에어컨 압축기',V.compRpm,' rpm',0,'에어컨이 쉬면 0이에요');io('전기 오일펌프',V.oilPump,' rpm',0,'필요할 때만 돌아요');io('하이브리드 배터리 누적 충전',V.chgKwh,' kWh',0,'지금까지 하이브리드 배터리에 들어간 전기의 합이에요');io('하이브리드 배터리 사용 시간',V.batH,'시간',0,'지금까지 하이브리드 장치가 켜져 있던 시간이에요');
+   g=3;rg('연료 잔량',V.fuel,'%',0,12,100,0,100,'12 % 아래면 주유가 필요해요');rg('외기온',V.amb,'°C',0,-40,55,-40,65,'센서가 도로 열을 받으면 날씨보다 높을 수 있어요');rg('미션오일 온도',V.atf,'°C',0,-40,110,-40,125,'보통 110 °C 이하예요');
+   ['앞 왼쪽','앞 오른쪽','뒤 왼쪽','뒤 오른쪽'].forEach((n,i)=>{const q=B&&!i?28:TY[i][0];add('타이어 '+n,`${q} psi · ${TY[i][1]} °C`,q<30?1:0,'보통 30~44 psi. 정확한 값은 운전석 문틀의 표를 보세요')});io('엔진 누적 가동',V.engH,'시간',0,'지금까지 엔진이 돈 시간이에요. 판정하지 않아요');io('엔진 가동 시간',V.runE,'분',0,'이번에 시동을 건 뒤 지난 시간이에요');io('변속기 입력 회전수',V.inRpm,' rpm',0,'서 있으면 0이에요');io('변속기 출력 회전수',V.outRpm,' rpm',0,'서 있으면 0이에요');io('뒷바퀴 구동 힘(AWD)',V.awdNm,' Nm',0,'뒷바퀴로 보내는 힘이에요. 2륜 차에는 없어요');add('문','모두 닫힘',0,'점검한 순간의 상태예요');add('트렁크','닫힘',0,'점검한 순간의 상태예요');io('주차 브레이크',V.epb,'',0,'점검한 순간의 상태예요');io('송풍구 온도(위)',V.ventT,' °C',0,'조수석 쪽 위 송풍구예요');io('송풍구 온도(발밑)',V.footT,' °C',0,'조수석 쪽 발밑 송풍구예요');io('누적 주행거리',V.odo,' km',0,'계기판의 총 주행거리와 같아야 해요');return o}
+  const faults=()=>found.some(q=>q[0]===1&&(q[1].includes('고장코드')||q[1]==='엔진 경고등'));
+  // clear: the codes are noted first and only cleared while the car stands and the engine is off (Elm.clearCodes)
+  function wipe(){if(S.rpm>=50)return`지우지 않았어요. 엔진이 돌고 있어요 (${num(tens(S.rpm))} rpm). 시동을 끈 뒤, 브레이크를 밟지 않고 시동 버튼을 두 번 눌러 전원만 켜고 다시 해 주세요.`;if(S.spd>=1)return`지우지 않았어요. 차가 움직이고 있어요 (${Math.round(S.spd)} km/h). 세운 뒤 다시 해 주세요.`;gone=true;return'고장코드를 지웠어요. 지우기 전 1개, 지운 뒤 0개예요. 원인이 남아 있으면 며칠 안에 다시 생길 수 있어요.'}
+  function check(c){ask=-1;sure=false;if(ph===1)return;if(!S.link){clr=c===true;word='OBD 연결이 꺼져 있어요. 설정 > OBD에서 켠 뒤 다시 해 주세요.';ph=3;openw();return}clr=c===true;ph=1;pr=1;clearInterval(tick);tick=setInterval(()=>{pr+=clr?3:pr<36?1.6:1.2;if(pr>=100){clearInterval(tick);if(clr){word=wipe();ph=3}else{found=judge();ph=2;grp=(found.find(q=>q[0]===1)||[0,0,0,0,0])[4]}wait=true;if((S.obd||S.win)&&!busy&&S.pick<0&&!S.all&&S.view==='home')openw();else if(!S.obd)say(`${clr?'고장코드 지우기가':'차량 점검이'} 끝났어요. 메뉴의 차량 점검을 누르면 결과가 나와요`)}if((S.obd||S.win)&&S.pick<0&&!S.all&&!busy&&!drag)draw()},100)}
+  function openw(){wait=false;S.win=true;cls();draw()}
+  function sheet(){const hd=t=>`<div class="oh"><h2>${t}</h2>`,re='<button class="ob" data-x="re" style="left:1480px;width:180px">다시 점검</button>',no='<button class="ob" data-x="cl" style="left:1676px;width:138px">닫기</button>';
+   if(ph===1)return`<div class="card">${hd(clr?'고장코드 지우는 중':'차량 점검 중')}</div>${no}<div class="ow"><b>${STEP.filter(q=>q[0]<=(clr?Math.min(pr,30):pr)).pop()[1].replace('점검을',clr?'고장코드 지우기를':'점검을')}</b><s><i style="width:${Math.min(100,pr)*7.2}px"></i></s><span>${clr?'끝날 때까지 시동을 걸지 말아 주세요.':'여기서는 몇 초지만 차에서는 보통 1~2분 걸려요. 닫아도 계속되고, 끝나면 결과가 떠요.'}</span></div></div>`;
+   if(ph===3)return`<div class="card">${hd(clr?'고장코드 지우기':'차량 점검')}</div>${re}${no}<div class="ow" style="white-space:normal"><b style="left:170px;right:170px;font-weight:400">${word}</b></div></div>`;
+   if(sure)return`<div class="card kpq"><h2>고장코드를 지울까요?</h2><b>${found.filter(q=>q[0]===1&&(q[1].includes('고장코드')||q[1]==='엔진 경고등')).map(q=>q[1]+' '+q[2]).join(' &nbsp;·&nbsp; ')}</b><p><strong>시동을 끈 뒤, 브레이크를 밟지 않고 시동 버튼을 두 번 눌러 전원만 켠 상태에서 해 주세요.</strong><br>지우기 전에 코드를 먼저 기록해 둬요. 엔진이 돌거나 차가 움직이면 지우지 않아요.<br>지우면 경고등이 꺼지고 배출가스 자가진단이 처음부터 다시 시작돼요. 고장이 고쳐지는 것은 아니라서, 원인이 남아 있으면 다시 생겨요.<br>엔진·변속기·하이브리드 쪽 코드만 지워요. 에어백·브레이크 코드와 영구 코드는 지워지지 않아요.</p><button class="kpb" data-x="nay" style="left:590px;width:320px">취소</button><button class="kpb red" data-x="yes" style="left:930px;width:320px">지우기</button></div>`;
+   const n=[0,0,0],mk=[0,0,0,0];found.forEach(q=>{n[q[0]]++;if(q[0]===1)mk[q[4]]++});const l=found.filter(q=>q[4]===grp),a=l[ask],F=faults();
+   return`<div class="card">${hd('차량 점검 결과')}${a?`<b style="color:var(--ob)">${a[1]} ${a[2]}</b><span>${a[3]}</span></div>`:`</div>${tabs(GR,grp,mk)}<div class="oh" style="left:976px"><b style="color:var(--ogr)">정상 ${n[0]}</b><b style="color:var(--${n[1]?'ow':'m'})">확인 필요 ${n[1]}</b><b style="color:var(--m)">참고 ${n[2]}</b><em>누르면 기준이 나와요</em></div>`}${re}${no}`+l.map((q,i)=>`<button class="oc ${['g','l',''][q[0]]}${i===ask?' on':''}" data-n="${i}" style="left:${26+(i%7)*257.5}px;top:${72+Math.floor(i/7)*95}px"><span>${q[1]}</span><b>${q[2]}</b><u>${['정상','확인 필요','참고'][q[0]]}</u></button>`).join('')+(grp?'':`<button class="kpb${F?' red':''}" data-x="era" ${F?'':'disabled'} style="left:26px;width:300px">고장코드 지우기</button><small style="left:352px;top:472px">${F?'누르면 한 번 더 물어보고 지워요. 시동을 끄고 전원만 켠 상태에서 할 수 있어요.':'지금은 지울 고장코드가 없어요.'}</small>`)+'</div>'}
+  function list(V,pick){const now=pick&&by[S.slots[S.pick]];return`<div class="card"><h2>${pick?'표시할 항목 선택':'차가 주는 모든 값'}</h2>${tabs(PT,part)}<small style="left:976px">${pick?'지금: '+now[1]:'고른 묶음을 몇 초마다 다시 읽어요'}</small>${pick?'<button class="ob" data-i="none" style="left:1310px;width:126px">비우기</button><button class="ob" data-x="def" style="left:1450px;width:210px">처음 배치로</button>':''}<button class="ob" data-x="no" style="left:1676px;width:138px">닫기</button>`+of(part).map((q,n)=>`<button class="oi${q===now?' on':''}${S.slots.includes(q[0])?' us':''}" ${pick?'':'tabindex="-1"'} data-i="${q[0]}" style="left:${26+(n%7)*257.5}px;top:${72+Math.floor(n/7)*79}px"><span>${q[1]}</span><b>${tv(q,V[q[0]])}</b></button>`).join('')+'</div>'}
+  const tv=(q,v)=>txt(q,v)+(typeof v==='string'||v===undefined?'':' '+q[2]);
+  // the share of the rear axle (ObdPage.rear) and what is wrong (ObdPage.alarms)
+  const share=V=>{const g=V.gear,i=g>=1&&g<=6?[4.64,2.83,1.84,1.39,1,.77][g-1]:0,t=(V.motNm||0)+(V.rpm>500?V.engNm||0:0);return V.awdNm===undefined||!i||t<15?null:Math.max(0,Math.min(.5,V.awdNm*2.53/(t*i*3.51)))};
+  const alarms=(V,ps)=>{const so=S.st?S.st.obd:1,l=[],nm=['앞 왼쪽','앞 오른쪽','뒤 왼쪽','뒤 오른쪽'],lo=nm.filter((_,i)=>ps[i]<30);if(so===2)l.push([1,'어댑터는 연결됐지만 차가 응답하지 않아요']);else if(!so)l.push([2,'OBD 어댑터가 없어요 · 눌러서 등록']);else if(S.bad==='true'){l.push([2,'냉각수 온도가 높아요 (119 °C)']);if(!gone)l.push([2,'고장코드가 1개 있어요']);l.push([2,'12V 배터리 전압이 낮아요 (11.5 V)'])}if(lo.length)l.push([2,(lo.length>2?`타이어 ${lo.length}개`:lo.join(', '))+' 공기압이 낮아요']);return l};
+  const live=()=>!S.st||S.st.obd===1?(S.bad==='true'?{...val(),coolant:119,volt:11.5}:val()):{speed:S.spd,gear:gr(),tpFl:36,tpFr:36,tpRl:35,tpRr:36};
+  function draw(){const V=live();
+   if(!box.children.length)box.innerHTML=[40,665,1290].map(x=>`<div class="card" style="left:${x}px"></div>`).join('');
+   const c=box.children;
+   if(!c[0].children.length){c[0].innerHTML='<div class="obk"></div>';c[2].innerHTML='<div class="obk"></div>'}
+   c[0].firstChild.innerHTML=card(V,0,'e','엔진');c[2].firstChild.innerHTML=card(V,8,'t','변속기 · 전기');
+   if(!c[1].children.length)c[1].innerHTML=`<button id="ocar" aria-label="차가 주는 모든 값 보기"></button><div class="og" role="img">${[...'PRND'].map((g,i)=>`<i data-g="${g}" style="left:${100+i*104}px">${g}</i>`).join('')}</div><img src="img/car_top.png" alt="위에서 본 검은색 쏘렌토" draggable="false" style="left:198px;top:94px;width:194px;height:385px">`+TY.map(q=>`<div class="oty" style="left:${q[2]+(q[2]<99?5:-5)}px;top:${q[3]}px"><b>${q[0]}<u>psi</u></b><span>${q[1]}°C</span></div>`).join('')+[[128,108],[414,108],[128,302],[414,302]].map(([x,y])=>`<div class="odv${y>200?' re':''}${x>200?' ri':''}" style="left:${x}px;top:${y}px">${Array.from({length:10},(_,k)=>`<i style="top:${(9-k)*14}px"></i>`).join('')}<b></b></div>`).join('')+'<button id="owa"></button>';
+   const og=c[1].querySelector('.og'),g0=gr();og.setAttribute('aria-label','현재 기어 '+g0);[...og.children].forEach(e=>e.classList.toggle('on',e.dataset.g===g0));
+   const tb=[...c[1].querySelectorAll('.oty')],ps=TY.map((q,i)=>S.odd&&i===2?NaN:S.bad==='true'&&!i?28:q[0]);tb.forEach((e,i)=>{e.firstChild.firstChild.nodeValue=ps[i]!==ps[i]?'--':ps[i];e.firstChild.className=ps[i]<30?'w':'';e.lastChild.textContent=(S.st&&S.st.obd!==1?'--':TY[i][1])+'°C'});
+   const sh=share(V),dv=[...c[1].querySelectorAll('.odv')];tb.forEach(e=>e.hidden=S.awd);dv.forEach((e,i)=>{e.hidden=!S.awd;const p=sh===null?null:(i<2?1-sh:sh)/2,n=p===null||p<.005?0:Math.max(1,Math.min(10,Math.round(p*20)));e.querySelectorAll('i').forEach((q,k)=>q.classList.toggle('on',k<n));e.lastChild.innerHTML=p===null?'--':Math.round(p*100)+'<u>%</u>'});
+   const al=alarms(V,ps),wa=$('owa'),n=al.length,k=Math.floor(performance.now()/3500)%Math.max(1,n);wa.hidden=!n;if(n){wa.textContent=al[k][1]+(n>1?`  ${k+1}/${n}`:'');wa.className=al[k][0]===2?'w':''}c[1].classList.toggle('neon',al.some(q=>q[0]===2));
+   if(S.win)pk.innerHTML=sheet();else if(S.pick>=0||S.all)pk.innerHTML=list(V,S.pick>=0);else pk.innerHTML='';box.parentNode.querySelectorAll('.ot span,.om span,.oi span,.oc span').forEach(e=>{const p=e.parentNode,m=p.matches('.ot')?236:p.matches('.om')?524-p.children[1].offsetWidth:p.matches('.us')?198:214,w=e.offsetWidth;if(w>m)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*m/w+'px'})}
+  // three pages in a ring: 0 the first one, 1 the home cards, 2 this one; the clock line belongs to the other two
+  const tp=[...document.querySelectorAll('.tp')],els=p=>p===0?[$('front')]:p===1?hm:[...box.children];let beside=null,dir=-1;
+  const set=(l,x,go)=>l.forEach(e=>{e.style.transition=go?'transform .26s cubic-bezier(.2,.7,.3,1)':'none';e.style.transform=`translateX(${x}px)`});
+  const put=(d,go)=>{const back=dir<0?d+1920:d-1920;set(els(S.page),d,go);if(beside!==null)set(els(beside),back,go);set(tp,S.page===0?back:beside===0?d:0,go)};
+  let busy=0,held=0,used=0;
+  const cls=()=>{[0,1,2].forEach(p=>st.classList.toggle('v'+p,p===S.page||p===beside));st.classList.toggle('sld',beside!==null);st.classList.toggle('pick',S.pick>=0||S.win||S.all)};
+  const end=p=>{S.page=p;S.obd=p===2;S.all=false;beside=null;busy=0;[...els(0),...hm,...box.children,...tp].forEach(e=>{e.style.transition='none';e.style.transform=''});cls();draw();if(S.obd&&wait)openw()};
+  const aim=p=>{if(beside===p)return;beside=p;if(p===2)draw();cls();front.again()};
+  function settle(t){busy=1;put(t?(dir<0?-1920:1920):0,true);const to=t?beside:S.page;setTimeout(()=>end(to),270)}
+  // the menu's button: the window at once, over the page that is seen; a result nobody has seen comes first
+  const menu=()=>{if(busy||S.win)return;S.pick=-1;S.all=sure=false;if(!(wait&&ph>1))check();openw()};
+  const pick=i=>{S.pick=i;S.all=false;if(i>=0)part=po(S.slots[i]);cls();draw()};
+  let x0,y0,t0,drag=0;const pt=e=>rot?[e.clientY,-e.clientX]:[e.clientX,e.clientY];
+  st.addEventListener('pointerdown',e=>{if(S.view!=='home'||busy||S.pick>=0||S.win||S.all)return;const b=st.getBoundingClientRect(),y=(rot?b.right-e.clientX:e.clientY-b.top)/zoom;if(y>66&&!(S.obd&&e.target.closest('#obd'))&&!e.target.closest('#front')&&!e.target.closest('.col'))return;[x0,y0]=pt(e);t0=e.timeStamp;drag=0;used=0;const k=e.target.closest('[data-k]');clearTimeout(held);if(k){const n=+k.dataset.k;held=setTimeout(()=>{x0=undefined;used=1;pick(n)},500)}});
+  addEventListener('pointermove',e=>{if(x0===undefined)return;if(cols.sliding()){x0=undefined;clearTimeout(held);return}const [x,y]=pt(e),d=(x-x0)/zoom,v=(y-y0)/zoom;if(Math.hypot(d,v)>16)clearTimeout(held);if(!drag&&Math.abs(d)>16&&Math.abs(d)>Math.abs(v))drag=1;if(drag){if(d)dir=d<0?-1:1;aim((S.page+(dir<0?1:2))%3);put(d)}});
+  const up=e=>{clearTimeout(held);if(used)setTimeout(()=>used=0,40);if(x0===undefined)return;const d=(pt(e)[0]-x0)/zoom,v=d/Math.max(1,e.timeStamp-t0);x0=undefined;if(!drag)return;drag=0;used=1;setTimeout(()=>used=0,40);settle(d!==0&&(Math.abs(v)>.5?v<0===d<0:Math.abs(d)>230))};
+  addEventListener('pointerup',up);addEventListener('pointercancel',up);
+  st.addEventListener('click',e=>{if(used){used=0;e.stopPropagation();e.preventDefault()}},true);
+  box.addEventListener('contextmenu',e=>e.preventDefault());
+  box.addEventListener('click',e=>{if(e.target.closest('#ocar')){S.all=true;cls();draw()}else if(e.target.closest('#owa')){if(S.st&&S.st.obd!==1)say('차에서는 OBD 어댑터 설정이 열려요');else{S.all=true;cls();draw()}}else if(e.detail===0){const k=e.target.closest('[data-k]');if(k)pick(+k.dataset.k)}});
+  pk.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset.x,p=b.dataset.p;if(S.win){if(x==='cl'){S.win=false;cls()}else if(x==='re')check();else if(x==='era'){ask=-1;sure=true}else if(x==='nay')sure=false;else if(x==='yes')check(true);else if(p){grp=+p;ask=-1}else ask=ask===+b.dataset.n?-1:+b.dataset.n;draw();return}if(p){part=+p;draw();return}if(S.all&&x!=='no')return;if(b.dataset.x==='def')S.slots=[...U];const id=b.dataset.i;if(id){const j=id==='none'?-1:S.slots.indexOf(id);if(j>=0)S.slots[j]=S.slots[S.pick];S.slots[S.pick]=id}pick(-1)});
+  const jump=p=>{if(busy||S.pick>=0||S.win||S.all||p===S.page)return;dir=(p-S.page+3)%3===1?-1:1;aim(p);put(0);st.offsetWidth;settle(true)};
+  let nx=0;return{jump,draw,menu,U,I,by,PT,of,po,TX:txt,fresh(){gone=false},frame(t){if(t<nx||!(S.obd||beside===2)||S.view!=='home'||held&&x0!==undefined)return;nx=t+300;if(S.win)return;if(S.pick<0&&!S.all)draw();else{const V=live();pk.querySelectorAll('.oi').forEach(b=>{const q=by[b.dataset.i],o=b.querySelector('b');if(o)o.textContent=tv(q,V[q[0]])})}}}})();
+
+ // ---- the settings (Setup.java)
+ const set=(()=>{const el=$('set'),TB=['위젯 배치','지도','OBD','화면','홈 설정'],WD=Object.keys(cols.NM);let tab=0,dr=null,slot=-1,sp=0;const cp=a=>a.map(l=>[...l]),same=()=>JSON.stringify(dr)===JSON.stringify(S.cols);
+  const nm=i=>i%8<2?'큰 칸 '+(i%8+1):'작은 칸 '+(i%8-1),bt=(a,t,x,y,w,h,c='',o='')=>`<button class="sbt ${c}" data-a="${a}" ${o} style="left:${x}px;top:${y}px;width:${w}px${h?`;height:${h}px`:''}">${t}</button>`;
+  const KD=[['climate','공조'],['ac','에어컨'],['seat_heat','시트 열선'],['seat_vent','시트 통풍'],['wheel_heat','핸들 열선'],['rear_defrost','뒷유리'],['recirc','내기 순환'],['door_lock','문 잠금'],['trunk','트렁크'],['window','창문']],kinds=n=>[...new Set(ORDER[S.season].slice(n*8,n*8+8).map(i=>(KD.find(k=>i.startsWith(k[0]))||['',''])[1]))].join(' · ');
+  function draw(){if(S.view!=='set')return;let h='';
+   if(slot>=0){h=`<h2 style="font-size:34px">${slot<8?'왼쪽':'오른쪽'} 카드 ${nm(slot)}에 보여 줄 값</h2><p style="left:60px;top:96px">다른 칸에 있는 값을 고르면 서로 자리가 바뀌어요.</p>`+bt('back','취소',1740,24,140,54)+bt('none','비우기',1586,24,140,54)+obd.PT.map((t,i)=>bt('p'+i,t,790+i*196,24,186,54,i===sp?'go':'')).join('')+obd.of(sp).map((q,i)=>`<button class="sv${S.slots[slot]===q[0]?' on':''}${S.slots.includes(q[0])?' us':''}" data-v="${q[0]}" style="left:${43+i%7*262}px;top:${150+Math.floor(i/7)*84}px">${q[1]}</button>`).join('');el.innerHTML=h;return}
+   h='<h2>설정</h2>'+bt('close','닫기',1740,24,140,54)+TB.map((q,i)=>`<button class="stb${i===tab?' on':''}" data-b="${i}" style="top:${110+i*98}px">${q}</button>`).join('');
+   if(tab===0){const no=dr.findIndex(l=>!l.length);h+='<p style="left:406px;top:115px">열마다 위젯을 고르세요. 여러 개면 위아래로 밀어 숫자 순서대로 바꿔요. 같은 위젯을 여러 열에 넣어도 돼요.</p>'+dr.map((l,k)=>`<div class="spn" style="left:${400+k*502}px;top:160px;width:476px;height:450px"><b>${k+1}열</b><small${l.length?'':' class="no"'}>${l.length?l.length+'개 선택':'선택 없음'}</small>`+WD.map((w,i)=>{const n=l.indexOf(w);return`<button class="srw${n>=0?' on':''}" data-r="${k},${w}" aria-pressed="${n>=0}" style="top:${66+i*62}px">${i<4?`<span>${cols.NM[w]}</span>`:`<span class="tw">${cols.NM[w]}</span><small>${kinds(i-4)}</small>`}<i>${n>=0?n+1:''}</i></button>`}).join('')+'</div>').join('')+bt('usual','처음 배치로',400,628,220,62)+bt('save','저장',1640,628,240,62,'go',no>=0||same()?'disabled':'')+`<p style="right:306px;top:645px${no>=0?';color:var(--wa)':''}">${no>=0?no+1+'열에 위젯을 하나 이상 골라 주세요':same()?'':'저장을 누르면 홈에 반영돼요'}</p>`}
+   else if(tab===1)h+='<p style="left:406px;top:115px">지도 위젯에 나올 지도를 고르세요. 고르면 바로 바뀌어요.</p>'+[['순정 지도','순정 내비의 지도를 그대로 보여 줘요.<br>지도가 두 열에 함께 보이면 한쪽은 2D로 나와요.'],['2D 지도','홈런처가 저장된 지도로 직접 그려요.<br>길안내 중에 어떤 지도를 볼지는 아래에서 골라요.']].map((q,i)=>`<button class="smp${S.two===(i===1)?' on':''}" data-m="${i}" style="left:${400+i*753}px"><i></i><b>${q[0]}</b><span>${q[1]}</span></button>`).join('')+'<b style="left:406px;top:453px;font-size:30px;line-height:36px">2D 지도 크기</b><p style="left:406px;top:495px">크게 할수록 보이는 범위가 좁아져요. 사이드 패널에도 적용돼요.</p>'+['넓게','보통','크게'].map((q,i)=>bt('zm'+i,q,400+i*264,542,248,72,S.zoom===i?'go':'',`aria-pressed="${S.zoom===i}"`)).join('')+'<b style="left:1256px;top:453px;font-size:30px;line-height:36px">길안내 중에는</b><p style="left:1256px;top:495px">2D를 고르면 도로에 나서기 전까지만 순정 지도예요.</p>'+bt('au1','순정 지도로',1250,542,248,72,S.auto?'go':'')+bt('au0','2D 지도에 표시',1514,542,248,72,S.auto?'':'go')+bt('pb','순정 지도의 길을 파란색으로',400,634,515,64,S.blue?'go':'',`aria-pressed="${S.blue}"`)+bt('ps','순정 지도에 건물·상호 이름',931,634,515,64,S.split?'go':'',`aria-pressed="${S.split}"`);
+   else if(tab===2)h+=`<div class="spn" style="left:400px;top:110px;width:1480px;height:98px"><b style="left:28px;top:33px;font-size:26px">연결 설정</b><p style="left:190px;top:34px"><span style="position:static;color:${!S.link?'#f87171':S.st.obd===1?'#4ade80':'#38bdf8'}">●</span>&nbsp; ${!S.link?'OBD 연결이 꺼져 있어요 · 켤 때까지 연결하지 않아요':S.st.obd===1?'OBD 연결됨':S.st.obd===2?'어댑터는 연결됐지만 차가 응답하지 않아요':'OBD 어댑터에 연결하는 중'}</p></div>`+bt('lk1','켜기',1328,128,130,62,S.link?'go':'')+bt('lk0','끄기',1466,128,130,62,S.link?'':'go')+bt('link','OBD 앱 열기',1620,128,240,62,'go')+'<div class="spn" style="left:400px;top:218px;width:1480px;height:472px"><b style="left:28px;top:27px;font-size:26px">OBD 화면 배치</b><p style="left:218px;top:28px;font-size:21px">칸을 누르면 보여 줄 값을 고를 수 있어요</p><p style="left:30px;top:74px;font-size:20px;font-weight:700">왼쪽 카드</p><p style="left:783px;top:74px;font-size:20px;font-weight:700">오른쪽 카드</p></div>'+bt('obdu','처음 배치로',1660,226,200,50)+'<p style="right:606px;top:246px;font-size:21px">바퀴 옆 표시</p>'+bt('typ','공기압',1330,226,118,50,S.awd?'':'go')+bt('awd','동력 배분',1456,226,190,50,S.awd?'go':'')+S.slots.map((q,i)=>`<button class="ssl" data-s="${i}" style="left:${418+Math.floor(i/8)*753+i%2*350}px;top:${332+Math.floor(i%8/2)*86}px"><span>${nm(i)}</span><b>${obd.by[q][1]}</b></button>`).join('');
+   else if(tab===3)h+='<div class="spn" style="left:400px;top:110px;width:1480px;height:220px"><b style="left:30px;top:36px;font-size:28px">색상</b><p style="left:104px;top:41px">고르면 바로 바뀌어요</p></div>'+bt('md','드라이브 모드에 따라 바꾸기',1476,136,380,62,S.follow?'go':'',`aria-pressed="${S.follow}"`)+PALS.map((q,i)=>`<button class="sco${i===S.pal?' on':''}" data-a="co${i}" aria-pressed="${i===S.pal}" style="left:${428+i*288}px"><i style="background:${q[2]}"></i>${q[1]}</button>`).join('')+'<div class="spn" style="left:400px;top:346px;width:1480px;height:210px"><b style="left:30px;top:32px;font-size:28px">첫 페이지 날씨 장면</b><p style="left:30px;top:84px">지금 날씨에 맞춰 눈이나 비가 내려요. 켜 두어도 달릴 때는 양이 줄어요.</p></div>'+[['on','켜기'],['stop','정차 때만'],['off','끄기']].map((q,i)=>bt('k'+q[0],q[1],430+i*196,470,184,62,S.sky===q[0]?'go':'')).join('')+bt('sall','모두 미리 보기',1640,470,210,62)+'<div class="spn" style="left:400px;top:572px;width:1480px;height:126px"><b style="left:30px;top:26px;font-size:28px">순정 내비의 미니 앨범</b><p style="left:30px;top:74px">지도 오른쪽 아래에 지금 노래를 보여 줘요. 검색이나 메뉴에서는 저절로 숨어요.</p></div>'+bt('st1','켜기',1476,604,184,62,S.strip?'go':'')+bt('st0','끄기',1672,604,184,62,S.strip?'':'go');
+   else h+='<div class="spn" style="left:400px;top:110px;width:1480px;height:108px"><b style="left:30px;top:18px;font-size:28px">홈 화면 앱 고르기</b><p style="left:30px;top:62px">지금 정해 둔 홈 화면을 풀고, 홈런처와 순정 홈 가운데 다시 고르는 창을 열어요.</p></div>'+bt('home','홈 화면 앱 고르기',1540,131,320,66,'go')+'<div class="spn" style="left:400px;top:228px;width:1480px;height:192px"><b style="left:30px;top:20px;font-size:28px">전화 작은 창</b><p style="left:30px;top:66px">카플레이 전화를 보던 화면 위에 작은 창으로 보여 줘요. 켜 두면 시리와 거는 전화도 큰 화면으로 넘어가지 않아요.</p></div>'+bt('dl1','켜기',430,338,248,66,S.small&&!S.late?'go':'')+bt('dl2','벨 울린 뒤만',694,338,248,66,S.small&&S.late?'go':'')+bt('dl0','끄기',958,338,248,66,S.small?'':'go')+'<div class="spn" style="left:400px;top:430px;width:1480px;height:130px"><b style="left:30px;top:18px;font-size:28px">카플레이 빨리 연결</b><p style="left:30px;top:58px">시동 뒤 블루투스와 차의 카플레이 앱을 차례를 기다리지 않고 먼저 켜서 일찍 붙게 해요.</p><p style="left:30px;top:88px">지난번에 카플레이로 듣고 있었으면 음악도 이어서 틀어요. 다음 시동부터 적용돼요.</p></div>'+bt('fa1','켜기',1476,462,184,66,S.fast?'go':'')+bt('fa0','끄기',1672,462,184,66,S.fast?'':'go')+'<div class="spn" style="left:400px;top:570px;width:1480px;height:130px"><b style="left:30px;top:18px;font-size:28px">블루투스 테더링 앱</b><p style="left:30px;top:58px">폰의 인터넷을 블루투스로 차에 나눠 주는 앱(bluetooth.pan)이에요.</p><p style="left:30px;top:88px">바로 적용돼요. 끄면 시동 때도 켜지지 않고, 켤 때는 블루투스가 잠깐 끊길 수 있어요.</p></div>'+bt('pn1','켜기',1476,602,184,66,S.noteth?'':'go')+bt('pn0','끄기',1672,602,184,66,S.noteth?'go':'');el.innerHTML=h}
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,a=d.a;
+   if(d.b)tab=+d.b;else if(d.r){const [k,w]=d.r.split(','),l=dr[k],i=l.indexOf(w);if(i>=0)l.splice(i,1);else l.push(w)}else if(d.m){S.two=d.m==='1';mt=0}else if(a==='pn1'||a==='pn0'){const on=a==='pn1';S.noteth=!on;clearTimeout(tethT);say(on?'블루투스 테더링 앱을 켜는 중이에요':'블루투스 테더링 앱을 끄는 중이에요');tethT=setTimeout(()=>say(on?'블루투스 테더링 앱을 켰어요':'블루투스 테더링 앱을 껐어요'),on?2600:2200)}else if(/^dl\d$/.test(a)){S.small=a!=='dl0';S.late=a==='dl2'}else if(/^fa\d$/.test(a))S.fast=a==='fa1';else if(/^lk\d$/.test(a)){S.link=a==='lk1';S.st.obd=S.link?1:0;status();say(S.link?'OBD 연결을 켰어요. 어댑터를 찾아볼게요':'OBD 연결을 껐어요. 켤 때까지 연결하지 않아요')}else if(/^zm\d$/.test(a)){S.zoom=+a[2];mt=0}else if(a==='pb'||a==='ps'){const k=a==='pb'?'blue':'split';S[k]=!S[k];mt=0;shown()}else if(a==='au1'||a==='au0'){S.auto=a==='au1';mt=0;shown()}else if(d.s){slot=+d.s;sp=obd.po(S.slots[slot])}
+   else if(d.v){const j=d.v==='none'?-1:S.slots.indexOf(d.v);if(j>=0)S.slots[j]=S.slots[slot];S.slots[slot]=d.v;slot=-1;obd.draw()}else if(a==='back')slot=-1;else if(/^p\d$/.test(a))sp=+a[1];else if(a==='none'){S.slots[slot]='none';slot=-1;obd.draw()}else if(a==='usual')dr=[['music','map'],['gauge','clock'],['ctl1','ctl2']];else if(a==='awd'||a==='typ'){S.awd=a==='awd';obd.draw()}else if(a==='sall'){const o=S.wx,k=S.sky,l=['snow','rain','sleet','thunder','fog','cloud','clear'];S.sky='on';S.page=0;S.obd=false;view('home');const go=i=>{S.wx=i<l.length?l[i]:o;clock(true);ups.forEach(f=>f());if(i<l.length){say('날씨 장면: '+['눈','비','진눈깨비','천둥 번개','안개','흐림','맑음'][i]);setTimeout(()=>go(i+1),6000)}else S.sky=k};go(0);return}else if(/^co\d$/.test(a)){S.pal=+a[2];S.follow=false;theme()}else if(a==='md'){S.follow=!S.follow;modes()}else if(/^k(on|stop|off)$/.test(a))S.sky=a.slice(1);else if(a==='st1'||a==='st0')S.strip=a==='st1';else if(a==='obdu'){S.slots=[...obd.U];obd.draw()}
+   else if(a==='link'){say('차에서는 OBD 앱의 어댑터 설정이 열려요');return}else if(a==='home'){say('차에서는 홈 화면 앱을 고르는 창이 열려요');return}
+   else if(a==='save'){S.cols=cp(dr);S.at=[0,0,0];S.page=1;S.obd=false;cols.build();view('home');say('위젯 배치를 저장했어요');return}else if(a==='close'){view('home');return}
+   const id=['b','r','m','s','v','a'].map(q=>d[q]!==undefined?`[data-${q}="${d[q]}"]`:'').join(''),f=b.matches(':focus-visible');draw();shown();if(f)el.querySelector(id)?.focus()});
+  return{draw,open(t){if(t>=0)tab=t;dr=cp(S.cols);slot=-1;view('set')}}})();
+
+ // ---- a call: its screen lies over everything; afterwards the launcher brings back what was there (KmCall.java)
+ const phone=(()=>{const el=$('call'),PH='<svg viewBox="0 0 24 24" fill="#fff"><path d="M6.6 3.5 9.4 3l1.7 4.3-2.1 1.6c1 2.3 2.7 4 5.1 5.1l1.6-2.1 4.3 1.7-.5 2.8c-.2 1.2-1.2 2-2.4 2C10.300 18.100 5.900 13.700 4.600 6 4.600 4.700 5.400 3.700 6.600 3.500Z"/></svg>',dn=PH.replace('<path','<path transform="rotate(135 12 12)"');let t0=0,tm,wt;const di=$('dial'),sec=()=>mm((performance.now()-t0)/1000);
+  const draw=()=>{const k=S.call,big=S.big;st.classList.toggle('oncall',!!k&&big);di.hidden=!k||big;if(!k||big)di.innerHTML='';else{di.innerHTML=`<b>김민수</b><span>${k==='ring'?'전화가 왔어요':'통화 중&nbsp; '+sec()}</span>`+(k==='ring'?`<button class="no" data-c="end" aria-label="거절" style="left:313px">${dn}</button><button data-c="take" aria-label="받기" style="left:415px">${PH}</button>`:`<button class="no" data-c="end" aria-label="끊기" style="left:415px">${dn}</button>`)}if(!k||!big){el.innerHTML='';return}el.innerHTML=`<small>카플레이 전화 화면 예시</small><i><svg viewBox="0 0 24 24" fill="#eef2f8"><circle cx="12" cy="8.300" r="4.300"/><path d="M3.500 21c.6-4.800 4-7.300 8.500-7.300s7.900 2.500 8.500 7.300Z"/></svg></i><b>김민수</b><span>${k==='ring'?'전화가 왔어요':'통화 중 '+sec()}</span>`+(k==='ring'?`<button class="cb no" data-c="end" style="left:760px" aria-label="거절">${dn}<u>거절</u></button><button class="cb" data-c="take" style="left:1040px" aria-label="받기">${PH}<u>받기</u></button>`:`<button class="cb no" data-c="end" style="left:900px" aria-label="끊기">${dn}<u>끊기</u></button>`);el.querySelector('.cb:last-child').focus({preventScroll:true})};
+  const end=()=>{clearInterval(tm);clearTimeout(wt);const big=S.big;S.call='';draw();const v=S.view;if(v==='navi'||!big)return;st.classList.add('naviv');S.view='navi';theme();mt=0;setTimeout(()=>{if(S.view!=='navi')return;view(v);say('통화 전 화면으로 돌아왔어요')},700)};
+  for(const el of [$('call'),di]){el.addEventListener('pointerdown',e=>e.stopPropagation());
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;e.stopPropagation();if(b.dataset.c==='take'){S.call='talk';t0=performance.now();clearInterval(tm);draw();tm=setInterval(()=>{const q=(S.big?$('call'):di).querySelector('span');if(q)q.textContent='통화 중 '+(S.big?'':' ')+sec()},500)}else end()})}
+  if(S.call){S.call='';draw()}
+  return{stop(){clearInterval(tm);clearTimeout(wt);S.call='';draw()},ring(){if(S.call)return;S.call='ring';S.big=!S.small;draw()}}})();
+ const page=p=>{S.pick=-1;S.win=S.all=false;if(S.view!=='home')view('home');else theme();obd.jump(p)};
+ let noObd=false;
+ $('quick').onclick=e=>{const q=e.target.closest('button')?.dataset.q;if(!q||S.call&&q==='call')return;if(S.call)phone.stop();const road=()=>{S.two=S.guide=true;S.run=false;S.spd=36;S.hev='엔진 주행';S.autoRpm=true;engine();own.at(1640)};
+  if(q[0]==='p')page(+q[1]);else if(q==='chk'){page(S.page);obd.menu()}else if(q==='set')set.open();else if(q==='zm'){S.two=true;set.open(1)}else if(q==='nb'){road();S.two=false;S.blue=true;mt=0;page(1);cols.show('map')}else if(q==='gd'){road();page(1);cols.show('map')}else if(q==='sd'){road();view('side');side.menus.go(0)}else if(q==='call')phone.ring();else if(q==='ns'){S.strip=true;S.find=true;view('navi')}else if(q==='ws'||q==='wr'){S.wx=q==='ws'?'snow':'rain';S.pile='on';S.sky='on';page(0);sky.fresh(q==='ws'?.7:0);music();theme()}
+  else if(q==='tq'){S.odd=!S.odd;S.awd=false;page(2)}
+  else if(q==='tp'){S.odd=false;S.st.obd=0;S.bad='false';S.awd=false;status();page(2);noObd=true}
+  if(q!=='tp'&&noObd){noObd=false;if(S.st.obd===0&&S.link){S.st.obd=1;status()}}mt=0;shown();$('fit').scrollIntoView({block:'nearest',behavior:'smooth'})};
+ addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:2}[e.key];if(d&&S.view==='home'&&!S.call&&!e.target.closest?.('input,.seg,select'))obd.jump((S.page+d)%3)});
+ if(innerWidth<640)$('more').open=false;
+
+ // ---- controls below the screen
+ const seg=(id,list,get,set)=>{const el=$(id);el.innerHTML=list.map(([v,n])=>`<button type="button" data-v="${v}">${n}</button>`).join('');const up=()=>[...el.children].forEach(b=>b.setAttribute('aria-pressed',String(get())===b.dataset.v));el.onclick=e=>{const b=e.target.closest('button');if(b){set(b.dataset.v);up();shown()}};up();return up};
+ const turn=c=>c?cols.turn('clock','gauge'):cols.turn('gauge','clock');
+ // a start brings the clock, 10 km/h the gauge; in between a swipe decides
+ const ignition=()=>{S.moved=false;S.spd=0;S.hev='EV 주행';S.autoRpm=true;engine();turn(1);side.dial.go(0)};
+ let ups=[];const shown=()=>{if(!S.moved&&S.spd>=10){S.moved=true;turn(0);side.dial.go(S.gl||1)}$('spd').value=S.spd;$('rpm').value=S.rpm;$('soc8').value=S.soc;$('oSpd').textContent=Math.round(S.spd)+' km/h';$('oRpm').textContent=num(tens(S.rpm));$('oSoc').textContent=S.soc+' / 8칸';$('bat').innerHTML=[0,1,2,3,4,5,6,7].map(i=>`<i style="left:${i*58.25}px;top:0;width:52.25px;height:8px;border-radius:4px;background:var(--${i<S.soc?'fill2':'trk'})"></i>`).join('');ups.forEach(f=>f())};
+ function songs(){const r=radio();$('cSong').innerHTML=(r?RADIO:SONGS).map((q,i)=>`<button type="button" data-v="${i}" aria-pressed="${i===(r?S.ch:S.song)}">${r?q[1].toFixed(1)+(q[3]==='프로그램 사진'?' 사진 예시':q[0]?'':' 이름 없음'):['표지 있음 1','표지 있음 2','긴 제목','와이드 표지','표지 없음'][i]}</button>`).join('')}
+ $('cSong').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(radio())S.ch=+b.dataset.v;else{S.song=+b.dataset.v;S.pos=0}music()};
+ status();const st1=(k,f)=>v=>{S.st[k]=f(v);status()};
+ holds=()=>{const e=$('hold');e.hidden=!S.hold;e.classList.toggle('on',S.hold===2);e.setAttribute('aria-label',S.hold===2?'오토홀드가 차를 잡고 있음':'오토홀드 켜짐')},modes=()=>{if(S.follow){S.pal={eco:1,sport:3,smart:2}[S.drive];theme()}},ups=[seg('cMd',[['eco','ECO'],['sport','SPORT'],['smart','SMART']],()=>S.drive,v=>{S.drive=v;modes();set.draw()}),seg('cFind',[['false','지도'],['true','검색 화면']],()=>S.find,v=>{S.find=v==='true';view('navi')}),seg('cStrip',[['true','켜기'],['false','끄기']],()=>S.strip,v=>{S.strip=v==='true';if(S.view==='set')set.draw?.();theme()}),seg('cPile',[['on','천천히 쌓임'],['full','가득 쌓인 모습'],['off','끔']],()=>S.pile,v=>{S.pile=v;if(v==='on')sky.fresh(0)}),seg('cHold',[['1','켜짐 (흰색)'],['2','잡는 중 (초록)'],['0','꺼짐']],()=>S.hold,v=>{S.hold=+v;holds()}),seg('cSig',[['4','통신망 4칸'],['2','2칸'],['0','끊김']],()=>S.st.sig,st1('sig',Number)),seg('cPh',[['cp','카플레이'],['bt','블루투스'],['no','폰 없음']],()=>S.st.ph,st1('ph',v=>v)),seg('cNet',[['0','테더링 끔'],['1','Wi-Fi'],['2','블루투스']],()=>S.st.net,st1('net',Number)),seg('cObd',[['1','OBD 연결'],['2','차 응답 없음'],['0','어댑터 없음']],()=>S.st.obd,v=>{S.link=true;st1('obd',Number)(v)}),seg('cChg',[['true','무선충전 중'],['false','충전 안 함']],()=>S.st.chg,st1('chg',v=>v==='true')),seg('cView',[['home','홈런처'],['navi','순정 내비'],['side','사이드 패널']],()=>S.view,view),seg('cMap',[['true','2D 지도'],['false','순정 지도']],()=>S.two,v=>{S.two=v==='true';mt=0;set.draw()}),seg('cPb',[['true','파란 길'],['false','원래 색']],()=>S.blue,v=>{S.blue=v==='true';mt=0;set.draw()}),seg('cPs',[['false','이름 없음'],['true','건물·상호 이름']],()=>S.split,v=>{S.split=v==='true';mt=0;set.draw()}),seg('cDl',[['true','작은 창'],['false','전체 화면']],()=>S.small,v=>{S.small=v==='true';set.draw()}),seg('cZm',[['0','넓게'],['1','보통'],['2','크게']],()=>S.zoom,v=>{S.zoom=+v;mt=0;set.draw()}),seg('cGd',[['true','안내 중'],['false','꺼짐']],()=>S.guide,v=>{S.guide=v==='true';mt=0}),seg('cAu',[['true','순정 지도로'],['false','2D에 표시']],()=>S.auto,v=>{S.auto=v==='true';mt=0;set.draw()}),seg('cPan',[['false','전체 화면'],['true','오른쪽 창 열림']],()=>S.pan,v=>{S.pan=v==='true';if(S.view!=='navi')view('navi');else theme()}),seg('cDay',[['false','야간'],['true','주간']],()=>S.day,v=>{S.day=v==='true';theme()}),seg('cWx',[['clear','맑음'],['cloud','흐림'],['rain','비'],['snow','눈'],['sleet','진눈깨비'],['thunder','천둥 번개'],['fog','안개']],()=>S.wx,v=>{S.wx=v;clock(true)}),
+  seg('cSrc',[['carplay','카플레이'],['bt','블루투스'],['radio','라디오']],()=>S.src,v=>{S.src=v;music()}),seg('cMode',[['ECO','ECO'],['SPORT','SPORT'],['SMART','SMART']],()=>S.mode,v=>{S.mode=v;engine()}),
+  seg('cHev',[['EV 주행','EV'],['엔진 주행','엔진'],['회생 제동','회생']],()=>S.hev,v=>{S.hev=v;S.run=false;S.autoRpm=true;engine()}),seg('cRun',[['true','자동으로 달리기'],['false','직접 조절']],()=>S.run,v=>{S.run=v==='true';if(S.run){drive=-2;ignition()}}),seg('cGear',[['auto','자동'],['P','P'],['R','R'],['N','N'],['D','D']],()=>S.gr||'auto',v=>{S.gr=v;if(S.obd&&S.pick<0&&!S.win)obd.draw();else if(!S.obd)say('OBD 정보 화면에서 보여요')}),seg('cBad',[['false','정상'],['true','이상 있음']],()=>S.bad||'false',v=>{S.bad=v;obd.fresh();if(S.obd)obd.draw();else say('OBD 화면과 차량 점검에 나와요')})];
+ $('ign').onclick=()=>{S.run=false;ignition();shown();say('시동을 켰어요. 속도를 10km/h 넘게 올려 보세요')};
+ $('spd').oninput=e=>{S.run=false;S.spd=+e.target.value;engine();shown()};$('rpm').oninput=e=>{S.run=false;S.autoRpm=false;S.rpm=+e.target.value;if(S.rpm>50&&S.hev==='EV 주행')S.hev='엔진 주행';shown()};$('soc8').oninput=e=>{S.run=false;S.soc=+e.target.value;shown()};
+
+ cols.build(); size();theme();if(!old||!old.v){S.hev='엔진 주행';S.autoRpm=false;S.rpm=1600}shown();requestAnimationFrame(loop);
+ window.claude?.hot?.snapshot(()=>S);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

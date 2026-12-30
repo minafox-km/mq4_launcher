@@ -77,7 +77,7 @@ public final class KmFrom {
                 Intent i = new Intent(BT);
                 i.putExtras(kept);
                 kept = null;
-                for (String c : new String[]{"com.gen5w.launcher.ipc.MediaInfoStore", "com.mq4.sidewidget.MediaFeed"}) {
+                for (String c : new String[]{"com.gen5w.launcher.ipc.MediaInfoStore", "km.mq4.side.MediaFeed"}) {
                     try {
                         Method h = Class.forName(c).getDeclaredMethod("handle", Intent.class);
                         h.setAccessible(true);

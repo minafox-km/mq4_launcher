@@ -9,27 +9,31 @@ def r(svg,out,w,h,jpg=False):
     subprocess.run(['rsvg-convert','-w',str(w),'-h',str(h),s,'-o',p],check=True)
     if jpg:
         from PIL import Image; Image.open(p).convert('RGB').save(out,quality=92,optimize=True)
-BODY='M118 226 C140 150 168 72 196 42 C206 30 222 24 250 22 L410 22 C438 24 454 30 464 42 C492 72 520 150 542 226 C584 236 610 256 620 292 C634 340 636 410 632 468 L632 500 C632 520 622 528 604 528 L556 528 C540 528 532 520 530 504 L130 504 C128 520 120 528 104 528 L56 528 C38 528 28 520 28 500 L28 468 C24 410 26 340 40 292 C50 256 76 236 118 226 Z'
-MIR='M116 196 C100 180 66 172 38 178 C24 182 20 196 26 212 C34 230 70 238 108 230 Z'
-def mir(o): return f'<path d="{MIR}" {o}/><g transform="translate(660 0) scale(-1 1)"><path d="{MIR}" {o}/></g>'
+# 차: 660x540. 지붕, 앞유리 아래, 보닛 앞, 번호판 위, 범퍼, 거울의 자리는 눈이 쌓이는 자리(java/SkyScene.java)와 맞춘 것이라 옮기면 눈이 떠 보인다
+BODY='M36 205 C24 226 13 246 12 292 L10 470 Q10 522 38 524 L98 524 Q112 524 114 506 L546 506 Q548 524 562 524 L622 524 Q650 522 650 470 L648 292 C647 246 636 226 624 205 C614 184 600 164 576 146 C556 100 532 52 511 30 Q500 12 470 11 L190 11 Q160 12 149 30 C128 52 104 100 84 146 C60 164 46 184 36 205 Z'
+MIR='M19 126 Q22 113 34 111 Q50 107 64 108 Q72 110 74 126 L82 150 L60 149 Q28 148 21 138 Z'
+def mir(o): return f'<path d="{MIR}" {o}/><g transform="translate(667 0) scale(-1 1)"><path d="{MIR}" {o}/></g>'
 def car(c,day):
     hi='#8b95a3' if day else '#5d6673'
-    half=f'''<path d="M52 300 L176 318 L196 344 L70 340 Q48 326 52 300 Z" fill="#0d1014"/><path d="M62 310 L172 325 L184 338 L78 333 Q62 326 62 310 Z" fill="url(#l)"/>
-     <path d="M58 420 L150 426 L142 446 L64 440 Z" fill="#0d1014"/><path d="M70 428 L134 432 L130 438 L72 434 Z" fill="{c}" opacity=".85"/>
-     <path d="M196 60 C176 100 156 160 142 222 L156 222 C170 160 188 106 210 66 Z" fill="#0b0e12" opacity=".55"/>
-     <path d="M150 240 C200 250 230 262 244 300" fill="none" stroke="{hi}" stroke-width="2" opacity=".6"/>'''
-    g=''.join(f'<rect x="{206+i*4}" y="{330+i*17}" width="{248-i*8}" height="7" rx="3.5" fill="#2b323b"/>' for i in range(4))
-    return f'''<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a525d"/><stop offset=".42" stop-color="#363d47"/><stop offset=".62" stop-color="#22272e"/><stop offset="1" stop-color="#101317"/></linearGradient>
+    half=f"""<path d="M34 222 Q60 220 92 226 L158 238 L182 266 L66 260 Q34 250 34 222 Z" fill="#0c0f13"/><path d="M46 230 Q70 229 96 234 L150 243 L166 258 L74 252 Q48 246 46 230 Z" fill="url(#l)"/>
+     <path d="M34 384 L128 390 L120 412 L40 406 Z" fill="#0c0f13"/><path d="M46 392 L110 396 L106 403 L48 400 Z" fill="{c}" opacity=".85"/>
+     <path d="M150 34 C130 60 108 104 94 144 L108 141 C122 104 142 66 162 40 Z" fill="#0b0e12" opacity=".6"/>
+     <path d="M128 160 C168 172 196 192 206 216" fill="none" stroke="{hi}" stroke-width="2" opacity=".6"/>"""
+    g=''.join(f'<rect x="{200+i*3.4:.1f}" y="{252+i*18}" width="{260-i*6.8:.1f}" height="7" rx="3.5" fill="#2b323b"/>' for i in range(4))
+    return f"""<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#505965"/><stop offset=".3" stop-color="#434b56"/><stop offset=".46" stop-color="#2c323a"/><stop offset=".8" stop-color="#1b1f25"/><stop offset="1" stop-color="#0e1115"/></linearGradient>
      <linearGradient id="w" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#2d3742"/><stop offset=".5" stop-color="#11161c"/><stop offset="1" stop-color="#080b0f"/></linearGradient>
+     <linearGradient id="k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#58616d"/><stop offset="1" stop-color="#3a424c"/></linearGradient>
      <linearGradient id="l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="{c}"/></linearGradient></defs>
      {mir('fill="#252b33"')}<path d="{BODY}" fill="url(#b)"/>
-     <path d="M212 56 C222 48 236 46 256 45 L404 45 C424 46 438 48 448 56 C470 92 490 150 504 214 C440 202 220 202 156 214 C170 150 190 92 212 56 Z" fill="url(#w)"/>
-     <path d="M250 50 L330 50 L250 205 L176 209 C190 150 212 90 250 50 Z" fill="#fff" opacity=".05"/>
-     <path d="M126 232 C220 214 440 214 534 232 C566 240 590 258 600 292 C440 306 220 306 60 292 C70 258 94 240 126 232 Z" fill="#fff" opacity=".07"/>
+     <path d="M178 26 L482 26 Q498 28 506 44 C524 72 544 106 556 134 C480 126 180 126 104 134 C116 106 136 72 154 44 Q162 28 178 26 Z" fill="url(#w)"/>
+     <path d="M214 27 L306 27 L226 128 Q170 129 122 132 C134 106 160 58 176 38 Q190 28 214 27 Z" fill="#fff" opacity=".05"/>
+     <path d="M84 146 C180 134 480 134 576 146 C600 164 614 184 622 203 C560 214 460 226 393 226 L267 226 C200 226 100 214 38 203 C46 184 60 164 84 146 Z" fill="url(#k)"/>
+     <path d="M38 204 C100 215 200 227 267 227 L393 227 C460 227 560 215 622 204" fill="none" stroke="#0a0d10" stroke-width="2.5" opacity=".8"/>
      {half}<g transform="translate(660 0) scale(-1 1)">{half}</g>
-     <path d="M190 322 L470 322 L446 404 L214 404 Z" fill="#0c0f13"/>{g}<rect x="180" y="314" width="300" height="5" rx="2.5" fill="{c}" opacity=".9"/>
-     <path d="M200 440 L460 440 L444 474 L216 474 Z" fill="#0a0d10"/><rect x="262" y="414" width="136" height="24" rx="4" fill="#cfd6de"/><text x="330" y="432" font-family="{FONT}" font-weight="700" font-size="17" text-anchor="middle" fill="#2a3038">MQ4</text>
-     <path d="M150 492 L510 492 L502 502 L158 502 Z" fill="{hi}" opacity=".7"/>'''
+     <path d="M184 240 L476 240 L456 334 L204 334 Z" fill="#0c0f13"/>{g}<rect x="172" y="234" width="316" height="5" rx="2.5" fill="{c}" opacity=".9"/>
+     <rect x="235" y="341" width="190" height="32" rx="5" fill="#cfd6de"/><text x="330" y="364" font-family="{FONT}" font-weight="700" font-size="21" text-anchor="middle" fill="#2a3038">MQ4</text>
+     <path d="M178 386 L482 386 L466 420 L194 420 Z" fill="#0a0d10"/><path d="M21 427 Q60 434 113 436 L548 436 Q600 434 638 425 L636 436 Q600 446 548 447 L113 447 Q60 446 23 438 Z" fill="{hi}" opacity=".75"/>
+     <path d="M150 462 L510 462 L496 494 L164 494 Z" fill="#0a0d10" opacity=".8"/>"""
 def back(k,day,w=1920,h=720):
     c,d=P[k]
     if day: return f'<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7fafd"/><stop offset="1" stop-color="#d6e0ea"/></linearGradient><radialGradient id="q" cx=".25" cy=".45" r=".6"><stop offset="0" stop-color="{c}" stop-opacity=".20"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></radialGradient></defs><rect width="{w}" height="{h}" fill="url(#g)"/><rect width="{w}" height="{h}" fill="url(#q)"/>'
@@ -49,7 +53,7 @@ for k,(c,d) in P.items():
         b=back(k,day)+(f'<defs><radialGradient id="q2" cx=".85" cy=".7" r=".5"><stop offset="0" stop-color="{c}" stop-opacity=".12"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></radialGradient></defs><rect width="1920" height="720" fill="url(#q2)"/>')
         r(b,M+f'bkg_{k}{"_day" if day else ""}.jpg',1920,720,True)
     for n in (1,2):
-        r(f'''<clipPath id="c"><rect width="554" height="96" rx="18"/></clipPath><g clip-path="url(#c)">{back(k,0,554,96)}<g transform="translate(236 -96) scale(.44)">{car(c,0)}</g></g>
+        r(f'''<clipPath id="c"><rect width="554" height="96" rx="18"/></clipPath><g clip-path="url(#c)">{back(k,0,554,96)}<g transform="translate(236 -86) scale(.44)">{car(c,0)}</g></g>
          <text x="18" y="25" font-family="{FONT}" font-weight="700" font-size="14" fill="{c}">MQ4 HYBRID</text><text x="18" y="60" font-family="{FONT}" font-weight="700" font-size="22" fill="#fff">쏘렌토 하이브리드</text><text x="18" y="83" font-family="{FONT}" font-weight="700" font-size="13" fill="#e8edf3">차량 제어 {n}</text>''',M+f'banner{"" if n==1 else "2"}_{k}.png',554,96)
     r(f'<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d1119"/><stop offset="1" stop-color="{d}"/></linearGradient></defs><rect width="414" height="414" rx="46" fill="url(#g)"/><g fill="none" stroke="#fff" stroke-width="17"><circle cx="146" cy="284" r="28"/><circle cx="262" cy="262" r="28"/><path d="M174 284 V146 L290 122 V262" stroke-linejoin="round"/></g>',M+f'art_{k}.png',414,414)
     # 이퀄라이저: 24장, 처음과 끝이 이어지게
@@ -84,3 +88,14 @@ r('<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" sto
 from PIL import Image,ImageFilter; import numpy as np
 g=np.random.default_rng(3).normal(0,1,(555,590)); n=np.array(Image.fromarray(((g-g.min())/(g.max()-g.min())*255).astype('uint8')).filter(ImageFilter.GaussianBlur(1.6))).astype(float); n=(n-n.mean())/n.std()
 Image.fromarray(np.clip(np.stack([22+n*3.2,24+n*3.2,28+n*3.4],-1),0,255).astype('uint8')).save(M+'clock_leather.jpg',quality=90)
+# 사이드 패널 그림과 앱 아이콘: python3 art.py <홈런처 assets 폴더> <사이드 패널 assets/km 폴더> <사이드 꾸러미 files 폴더> <OBD 꾸러미 files 폴더>
+if len(sys.argv)>4:
+    import shutil
+    S,F1,F2=sys.argv[2:5]; [os.makedirs(x,exist_ok=True) for x in (S,F1,F2)]
+    c=P['teal'][0]
+    r(f'{back("teal",0,608,106)}<g transform="translate(262 -94) scale(.48)">{car(c,0)}</g>',S+'/banner.png',608,106)
+    for day in (0,1): r(back('teal',day,640,720),S+f'/side_bkg{"_day" if day else ""}.jpg',640,720,True)
+    for a,b in (('clock_dial.png',)*2,('clock_glass.png',)*2,('clock_leather.jpg',)*2,('radio_none.png',)*2,('art_teal.png','art_none.png')): shutil.copy(M+a,f'{S}/{b}')
+    box='<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2430"/><stop offset="1" stop-color="{}"/></linearGradient></defs><rect width="192" height="192" rx="42" fill="url(#g)"/>'
+    r(box.format('#0c5a50')+'<rect x="30" y="50" width="132" height="92" rx="12" fill="none" stroke="#fff" stroke-width="9"/><rect x="104" y="58" width="50" height="76" rx="6" fill="#2fd0b4"/>',F1+'/icon.png',192,192)
+    r(box.format('#16357e')+'<path d="M38 70 H154 L142 128 H50 Z" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"/>'+''.join(f'<circle cx="{x}" cy="{y}" r="5.5" fill="#4f8dff"/>' for y,n,o in((88,5,60),(110,5,60)) for x in range(o,o+18*n,18)),F2+'/icon.png',192,192)

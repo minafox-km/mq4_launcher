@@ -873,9 +873,9 @@
 
     new-instance v2, Landroid/content/ComponentName;
 
-    const-string v3, "com.palisade.aawidget"
+    const-string v3, "km.obd"
 
-    const-string v4, "com.palisade.aawidget.SettingsActivity"
+    const-string v4, "km.obd.Screen"
 
     invoke-direct {v2, v3, v4}, Landroid/content/ComponentName;-><init>(Ljava/lang/String;Ljava/lang/String;)V
 
@@ -925,7 +925,7 @@
     invoke-static {v1, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
 
     .line 230
-    const-string v0, "MQ4 OBD Widget \uc571\uc774 \uc124\uce58\ub418\uc5b4 \uc788\uc9c0 \uc54a\uc544\uc694"
+    const-string v0, "MQ4 OBD \uc571\uc774 \uc124\uce58\ub418\uc5b4 \uc788\uc9c0 \uc54a\uc544\uc694"
 
     iput-object v0, p0, Lcom/gen5w/launcher/render/Setup;->word:Ljava/lang/String;
 
@@ -3060,7 +3060,7 @@
 
     invoke-direct/range {v0 .. v8}, Lcom/gen5w/launcher/render/Setup;->write(Landroid/graphics/Canvas;Ljava/lang/String;FFFIZI)F
 
-    const-string v2, "\ud06c\uac8c \ud560\uc218\ub85d \ubcf4\uc774\ub294 \ubc94\uc704\uac00 \uc881\uc544\uc838\uc694. \uc0ac\uc774\ub4dc\ub7f0\ucc98\uc5d0\ub3c4 \uc801\uc6a9\ub3fc\uc694."
+    const-string v2, "\ud06c\uac8c \ud560\uc218\ub85d \ubcf4\uc774\ub294 \ubc94\uc704\uac00 \uc881\uc544\uc838\uc694. \uc0ac\uc774\ub4dc \ud328\ub110\uc5d0\ub3c4 \uc801\uc6a9\ub3fc\uc694."
 
     const v3, 0x43cb0000
 

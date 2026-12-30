@@ -158,6 +158,8 @@ final class KmAgain implements KmGuide.Music {
             if (!may("sys.km.may", number)) {
                 return "later: not now";
             }
+            // said before: the player covers this screen, which then lets go of the socket, maybe before the answer is out (GitHub PR 4)
+            KmGuide.say("K|" + number + "|ok");
             context.startActivity(i);
         } catch (Throwable e) {
             return "later: " + e;

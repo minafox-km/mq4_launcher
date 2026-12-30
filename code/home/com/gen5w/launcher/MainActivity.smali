@@ -4970,7 +4970,7 @@
 
     new-instance v1, Landroid/content/IntentFilter;
 
-    const-string v2, "com.mq4.sidewidget.ENGINE_STATE"
+    const-string v2, "km.mq4.side.ENGINE_STATE"
 
     invoke-direct {v1, v2}, Landroid/content/IntentFilter;-><init>(Ljava/lang/String;)V
 

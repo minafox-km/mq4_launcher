@@ -304,7 +304,7 @@
 
     move-result-object v0
 
-    .line 167
+    .line 169
     :goto_56
     return-object v0
 
@@ -386,20 +386,47 @@
 
     goto :goto_56
 
-    .line 161
+    .line 162
     :cond_97
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v2, "K|"
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    const-string v2, "|ok"
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v1}, Lcom/gen5w/launcher/render/KmGuide;->say(Ljava/lang/String;)V
+
+    .line 163
     iget-object v1, p0, Lcom/gen5w/launcher/render/KmAgain;->context:Landroid/content/Context;
 
     invoke-virtual {v1, v0}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
-    :try_end_9c
-    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_9c} :catch_b0
+    :try_end_b8
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_b8} :catch_cc
 
-    .line 165
+    .line 167
     const/4 v0, 0x1
 
     sput-boolean v0, Lcom/gen5w/launcher/render/KmAgain;->shown:Z
 
-    .line 166
+    .line 168
     invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
 
     move-result-wide v0
@@ -416,16 +443,16 @@
 
     invoke-direct/range {v0 .. v5}, Lcom/gen5w/launcher/render/KmAgain;->home(IJJ)V
 
-    .line 167
+    .line 169
     const-string v0, "ok"
 
     goto :goto_56
 
-    .line 162
-    :catch_b0
+    .line 164
+    :catch_cc
     move-exception v0
 
-    .line 163
+    .line 165
     new-instance v1, Ljava/lang/StringBuilder;
 
     invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
@@ -444,7 +471,7 @@
 
     move-result-object v0
 
-    goto :goto_56
+    goto/16 :goto_56
 .end method
 
 .method private static carplay(I)Ljava/lang/String;
@@ -760,7 +787,7 @@
     .registers 8
 
     .prologue
-    .line 181
+    .line 183
     invoke-static {}, Lcom/gen5w/launcher/render/KmAgain;->worker()Landroid/os/Handler;
 
     move-result-object v0
@@ -771,7 +798,7 @@
 
     invoke-virtual {v0, v1, p4, p5}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
 
-    .line 202
+    .line 204
     return-void
 .end method
 
@@ -947,7 +974,7 @@
     .prologue
     const/4 v2, 0x0
 
-    .line 171
+    .line 173
     iget-object v0, p0, Lcom/gen5w/launcher/render/KmAgain;->context:Landroid/content/Context;
 
     const-string v1, "activity"
@@ -958,14 +985,14 @@
 
     check-cast v0, Landroid/app/ActivityManager;
 
-    .line 172
+    .line 174
     const/4 v1, 0x1
 
     invoke-virtual {v0, v1}, Landroid/app/ActivityManager;->getRunningTasks(I)Ljava/util/List;
 
     move-result-object v1
 
-    .line 173
+    .line 175
     if-eqz v1, :cond_22
 
     invoke-interface {v1}, Ljava/util/List;->isEmpty()Z

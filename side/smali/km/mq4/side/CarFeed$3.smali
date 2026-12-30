@@ -1,0 +1,39 @@
+.class Lkm/mq4/side/CarFeed$3;
+.super Ljava/lang/Thread;
+.source "CarFeed.java"
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lkm/mq4/side/CarFeed;->threads()V
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x0
+    name = null
+.end annotation
+
+
+# direct methods
+.method constructor <init>(Ljava/lang/String;)V
+    .registers 2
+
+    .prologue
+    .line 91
+    invoke-direct {p0, p1}, Ljava/lang/Thread;-><init>(Ljava/lang/String;)V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public run()V
+    .registers 1
+
+    .prologue
+    .line 92
+    # invokes: Lkm/mq4/side/CarFeed;->rpms()V
+    invoke-static {}, Lkm/mq4/side/CarFeed;->access$200()V
+
+    return-void
+.end method

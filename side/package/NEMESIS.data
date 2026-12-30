@@ -1,0 +1,29 @@
+[nemesis]
+version=1.2
+id=km.mq4-side
+name=MQ4 사이드 패널
+favicon=files/icon.png
+type=application,service
+package-version=1.0.0
+changelog="첫 공개판"
+short-desc="화면을 나눴을 때 오른쪽 칸에 지도, 음악, 시계·게이지, 차량 제어"
+detailed-desc="쏘렌토 MQ4 하이브리드용. 순정 화면 분할의 오른쪽 칸 위에 홈런처 위젯을 보여 줍니다. 위아래로 넘기면 메뉴, 좌우로 넘기면 그 안의 화면이 바뀝니다. 후진하거나 카메라가 켜지면 숨습니다. MQ4 홈런처가 있어야 차량 값과 버튼이 동작합니다."
+os="any"
+models="any"
+depends="km.mq4-launcher,!km.mq4-side-widget,!hmgapi.mq4-side-widget,!digilog.side-launcher"
+postinstall=scripts/post.sh
+preuninstall=scripts/preun.sh
+
+[app.0]
+kind=apk
+path=app/KmSide.apk
+package=km.mq4.side
+component=km.mq4.side/km.mq4.side.Setup
+uid=root
+
+[service.0]
+name=mq4-side
+kind=sh
+path=svc/side.sh
+uid=root
+mode=restart

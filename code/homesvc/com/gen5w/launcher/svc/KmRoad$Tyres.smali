@@ -27,57 +27,59 @@
 .end method
 
 .method static find([BII)Ljava/lang/String;
-    .registers 8
+    .registers 12
 
     .prologue
     const/4 v0, 0x0
 
+    const/4 v2, 0x0
+
     .line 464
     sub-int v1, p2, p1
 
-    const/16 v2, 0xe
+    const/16 v3, 0xe
 
-    if-lt v1, v2, :cond_f
+    if-lt v1, v3, :cond_10
 
     aget-byte v1, p0, p1
 
     and-int/lit16 v1, v1, 0xff
 
-    const/16 v2, 0xc7
+    const/16 v3, 0xc7
 
-    if-eq v1, v2, :cond_10
+    if-eq v1, v3, :cond_11
 
     .line 483
-    :cond_f
-    :goto_f
+    :cond_10
+    :goto_10
     return-object v0
 
     .line 467
-    :cond_10
+    :cond_11
     add-int/lit8 v1, p1, 0x3
 
-    move v2, v1
+    move v5, v1
 
-    :goto_13
-    add-int/lit8 v1, v2, 0xb
+    :goto_14
+    add-int/lit8 v1, v5, 0xb
 
-    if-gt v1, p2, :cond_f
+    if-gt v1, p2, :cond_10
 
     .line 468
-    add-int/lit8 v1, v2, 0x2
+    add-int/lit8 v1, v5, 0x2
 
     aget-byte v1, p0, v1
 
     const/16 v3, 0x8
 
-    if-ne v1, v3, :cond_f
+    if-ne v1, v3, :cond_10
 
     .line 471
-    aget-byte v1, p0, v2
+    aget-byte v1, p0, v5
 
-    if-nez v1, :cond_5f
+    if-nez v1, :cond_7f
 
-    add-int/lit8 v1, v2, 0x1
+    add-int/lit8 v1, v5, 0x1
 
     aget-byte v1, p0, v1
 
@@ -85,88 +87,128 @@
 
     const/16 v3, 0xb4
 
-    if-ne v1, v3, :cond_5f
+    if-ne v1, v3, :cond_7f
 
     .line 472
-    new-instance v3, Ljava/lang/StringBuilder;
+    new-instance v6, Ljava/lang/StringBuilder;
 
-    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
 
-    .line 473
-    const/4 v0, 0x0
+    move v3, v2
 
-    move v1, v0
-
-    :goto_34
-    const/4 v0, 0x4
-
-    if-ge v1, v0, :cond_5a
+    move v4, v2
 
     .line 474
-    add-int/lit8 v0, v2, 0x7
+    :goto_35
+    const/4 v0, 0x4
 
-    add-int/2addr v0, v1
+    if-ge v3, v0, :cond_75
+
+    .line 475
+    add-int/lit8 v0, v5, 0x7
+
+    add-int/2addr v0, v3
 
     aget-byte v0, p0, v0
 
-    and-int/lit16 v4, v0, 0xff
+    and-int/lit16 v7, v0, 0xff
 
-    .line 475
+    .line 476
     const/4 v0, 0x5
 
-    if-lt v4, v0, :cond_45
+    if-lt v7, v0, :cond_6d
 
     const/16 v0, 0x50
 
-    if-le v4, v0, :cond_48
+    if-gt v7, v0, :cond_6d
 
-    .line 476
-    :cond_45
-    const-string v0, ""
-
-    goto :goto_f
-
-    .line 478
-    :cond_48
-    if-lez v1, :cond_57
-
-    const-string v0, "/"
-
-    :goto_4c
-    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    .line 473
-    add-int/lit8 v0, v1, 0x1
+    const/4 v0, 0x1
 
     move v1, v0
 
-    goto :goto_34
+    .line 477
+    :goto_48
+    or-int/2addr v4, v1
 
     .line 478
-    :cond_57
-    const-string v0, ""
+    if-lez v3, :cond_6f
 
-    goto :goto_4c
+    const-string v0, "/"
 
-    .line 480
-    :cond_5a
-    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    :goto_4d
+    invoke-virtual {v6, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v8
+
+    if-eqz v1, :cond_72
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v1, ""
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v0
 
-    goto :goto_f
+    invoke-virtual {v0, v7}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    :goto_66
+    invoke-virtual {v8, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 474
+    add-int/lit8 v0, v3, 0x1
+
+    move v3, v0
+
+    goto :goto_35
+
+    :cond_6d
+    move v1, v2
+
+    .line 476
+    goto :goto_48
+
+    .line 478
+    :cond_6f
+    const-string v0, ""
+
+    goto :goto_4d
+
+    :cond_72
+    const-string v0, "-"
+
+    goto :goto_66
+
+    .line 480
+    :cond_75
+    if-eqz v4, :cond_7c
+
+    invoke-virtual {v6}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    goto :goto_10
+
+    :cond_7c
+    const-string v0, ""
+
+    goto :goto_10
 
     .line 467
-    :cond_5f
-    add-int/lit8 v1, v2, 0xb
+    :cond_7f
+    add-int/lit8 v1, v5, 0xb
 
-    move v2, v1
+    move v5, v1
 
-    goto :goto_13
+    goto :goto_14
 .end method
 
 .method static read(I)Ljava/lang/String;

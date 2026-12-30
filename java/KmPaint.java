@@ -113,7 +113,7 @@ final class KmPaint implements SurfaceTexture.OnFrameAvailableListener {
     }
 
     private static SharedPreferences prefs(Context c) {
-        return c.getSharedPreferences(c.getPackageName().endsWith("sidewidget") ? "km_side" : "km_center_ring", 0);
+        return c.getSharedPreferences(c.getPackageName().endsWith("mq4.side") ? "km_side" : "km_center_ring", 0);
     }
 
     static boolean on(Context c) {

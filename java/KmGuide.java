@@ -379,6 +379,24 @@ final class KmGuide {
         return t != null && SystemClock.elapsedRealtime() - tyresAt < 600000 ? t : known;
     }
 
+    /** Each wheel for itself: what the OBD adapter does not know comes from the vehicle network (psi, or kPa in "known"), and one not known there stays open. */
+    static double[] fill(double[] of, String known) {
+        String t = tyres(known);
+        String[] w = t == null ? new String[0] : t.split("/");
+        for (int i = 0; w.length == 4 && i < 4; i++) {
+            if (of[i] == of[i]) {
+                continue;
+            }
+            try {
+                double v = Double.parseDouble(w[i].trim());
+                of[i] = v >= 5 && v <= 80 ? v : v >= 100 && v <= 483 ? v / 6.895 : Double.NaN;
+            } catch (NumberFormatException e) {
+                of[i] = Double.NaN;
+            }
+        }
+        return of;
+    }
+
     static String far(int m) {
         if (m < 0) {
             return "";

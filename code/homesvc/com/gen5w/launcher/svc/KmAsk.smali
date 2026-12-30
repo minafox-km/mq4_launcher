@@ -60,21 +60,21 @@
     .registers 4
 
     .prologue
-    .line 54
+    .line 57
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 46
+    .line 49
     const-string v0, ""
 
     iput-object v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->said:Ljava/lang/String;
 
-    .line 55
+    .line 58
     iput-object p1, p0, Lcom/gen5w/launcher/svc/KmAsk;->home:Lcom/gen5w/launcher/svc/KmAsk$Home;
 
-    .line 56
+    .line 59
     iput p2, p0, Lcom/gen5w/launcher/svc/KmAsk;->last:I
 
-    .line 57
+    .line 60
     return-void
 .end method
 
@@ -82,10 +82,10 @@
     .registers 5
 
     .prologue
-    .line 176
+    .line 192
     invoke-direct {p0}, Lcom/gen5w/launcher/svc/KmAsk;->take()V
 
-    .line 177
+    .line 193
     iget v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->kind:I
 
     if-eqz v0, :cond_33
@@ -102,7 +102,7 @@
 
     if-nez v0, :cond_33
 
-    .line 178
+    .line 194
     iget-object v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->home:Lcom/gen5w/launcher/svc/KmAsk$Home;
 
     new-instance v1, Ljava/lang/StringBuilder;
@@ -133,7 +133,7 @@
 
     invoke-interface {v0, v1}, Lcom/gen5w/launcher/svc/KmAsk$Home;->send(Ljava/lang/String;)Z
 
-    .line 180
+    .line 196
     :cond_33
     return-void
 .end method
@@ -142,7 +142,7 @@
     .registers 14
 
     .prologue
-    .line 124
+    .line 128
     iget-object v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->home:Lcom/gen5w/launcher/svc/KmAsk$Home;
 
     invoke-interface {v0}, Lcom/gen5w/launcher/svc/KmAsk$Home;->call()Z
@@ -155,21 +155,22 @@
 
     if-ltz v0, :cond_10
 
-    .line 125
+    .line 129
     :cond_c
     invoke-direct {p0}, Lcom/gen5w/launcher/svc/KmAsk;->take()V
 
-    .line 130
+    .line 137
+    :cond_f
     :goto_f
     return-void
 
-    .line 127
+    .line 131
     :cond_10
     const/4 v0, 0x1
 
     iput-boolean v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->given:Z
 
-    .line 128
+    .line 132
     iget-object v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->home:Lcom/gen5w/launcher/svc/KmAsk$Home;
 
     const/4 v1, 0x0
@@ -206,7 +207,47 @@
 
     invoke-interface {v0, v1, v2}, Lcom/gen5w/launcher/svc/KmAsk$Home;->leave(ZLjava/lang/String;)V
 
+    .line 133
+    iget-wide v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->sentAt:J
+
+    const-wide/16 v2, 0x0
+
+    cmp-long v0, v0, v2
+
+    if-lez v0, :cond_f
+
+    .line 134
+    invoke-direct {p0, p1, p2}, Lcom/gen5w/launcher/svc/KmAsk;->mayOpen(J)V
+
     goto :goto_f
+.end method
+
+.method private mayOpen(J)V
+    .registers 6
+
+    .prologue
+    .line 140
+    iget v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->kind:I
+
+    const/4 v1, 0x2
+
+    if-ne v0, v1, :cond_f
+
+    iget-boolean v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->given:Z
+
+    if-eqz v0, :cond_f
+
+    .line 141
+    iget v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->id:I
+
+    iput v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->opened:I
+
+    .line 142
+    iput-wide p1, p0, Lcom/gen5w/launcher/svc/KmAsk;->openedAt:J
+
+    .line 144
+    :cond_f
+    return-void
 .end method
 
 .method private take()V
@@ -215,22 +256,22 @@
     .prologue
     const/4 v2, 0x0
 
-    .line 133
+    .line 147
     iget-boolean v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->given:Z
 
     if-eqz v0, :cond_e
 
-    .line 134
+    .line 148
     iput-boolean v2, p0, Lcom/gen5w/launcher/svc/KmAsk;->given:Z
 
-    .line 135
+    .line 149
     iget-object v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->home:Lcom/gen5w/launcher/svc/KmAsk$Home;
 
     const-string v1, ""
 
     invoke-interface {v0, v2, v1}, Lcom/gen5w/launcher/svc/KmAsk$Home;->leave(ZLjava/lang/String;)V
 
-    .line 137
+    .line 151
     :cond_e
     return-void
 .end method
@@ -239,17 +280,17 @@
     .registers 4
 
     .prologue
-    .line 140
+    .line 154
     iget-boolean v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->backGiven:Z
 
     if-eqz v0, :cond_f
 
-    .line 141
+    .line 155
     const/4 v0, 0x0
 
     iput-boolean v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->backGiven:Z
 
-    .line 142
+    .line 156
     iget-object v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->home:Lcom/gen5w/launcher/svc/KmAsk$Home;
 
     const/4 v1, 0x1
@@ -258,7 +299,7 @@
 
     invoke-interface {v0, v1, v2}, Lcom/gen5w/launcher/svc/KmAsk$Home;->leave(ZLjava/lang/String;)V
 
-    .line 144
+    .line 158
     :cond_f
     return-void
 .end method
@@ -269,7 +310,7 @@
     .registers 10
 
     .prologue
-    .line 148
+    .line 162
     monitor-enter p0
 
     const/16 v0, 0x7c
@@ -279,7 +320,7 @@
 
     move-result v0
 
-    .line 149
+    .line 163
     iget v1, p0, Lcom/gen5w/launcher/svc/KmAsk;->kind:I
 
     if-eqz v1, :cond_59
@@ -330,7 +371,7 @@
 
     if-eqz v1, :cond_59
 
-    .line 150
+    .line 164
     add-int/lit8 v0, v0, 0x1
 
     invoke-virtual {p1, v0}, Ljava/lang/String;->substring(I)Ljava/lang/String;
@@ -339,15 +380,15 @@
 
     iput-object v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->answer:Ljava/lang/String;
 
-    .line 151
+    .line 165
     invoke-direct {p0}, Lcom/gen5w/launcher/svc/KmAsk;->take()V
 
-    .line 152
+    .line 166
     iget v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->kind:I
 
     const/4 v1, 0x2
 
-    if-ne v0, v1, :cond_59
+    if-ne v0, v1, :cond_5b
 
     iget-object v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->answer:Ljava/lang/String;
 
@@ -357,26 +398,56 @@
 
     move-result v0
 
-    if-eqz v0, :cond_59
+    if-eqz v0, :cond_5b
 
-    .line 153
+    .line 167
     iget v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->id:I
 
     iput v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->opened:I
 
-    .line 154
+    .line 168
     iput-wide p2, p0, Lcom/gen5w/launcher/svc/KmAsk;->openedAt:J
     :try_end_59
-    .catchall {:try_start_3 .. :try_end_59} :catchall_5b
+    .catchall {:try_start_3 .. :try_end_59} :catchall_74
 
-    .line 157
+    .line 173
     :cond_59
+    :goto_59
     monitor-exit p0
 
     return-void
 
-    .line 148
-    :catchall_5b
+    .line 170
+    :cond_5b
+    :try_start_5b
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v1, ""
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    iget v1, p0, Lcom/gen5w/launcher/svc/KmAsk;->id:I
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-virtual {p0, v0}, Lcom/gen5w/launcher/svc/KmAsk;->closed(Ljava/lang/String;)V
+    :try_end_73
+    .catchall {:try_start_5b .. :try_end_73} :catchall_74
+
+    goto :goto_59
+
+    .line 162
+    :catchall_74
     move-exception v0
 
     monitor-exit p0
@@ -388,7 +459,7 @@
     .registers 16
 
     .prologue
-    .line 61
+    .line 64
     monitor-enter p0
 
     :try_start_1
@@ -402,7 +473,7 @@
 
     iget-wide v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->lookedAt:J
     :try_end_b
-    .catchall {:try_start_1 .. :try_end_b} :catchall_b4
+    .catchall {:try_start_1 .. :try_end_b} :catchall_b7
 
     sub-long v0, p2, v0
 
@@ -412,29 +483,29 @@
 
     if-gez v0, :cond_16
 
-    .line 62
+    .line 65
     const/4 v0, 0x1
 
-    .line 88
+    .line 92
     :goto_14
     monitor-exit p0
 
     return v0
 
-    .line 64
+    .line 67
     :cond_16
     :try_start_16
     iget v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->kind:I
 
     if-eq v0, p1, :cond_2e
 
-    .line 65
+    .line 68
     invoke-direct {p0}, Lcom/gen5w/launcher/svc/KmAsk;->back()V
 
-    .line 66
+    .line 69
     iput p1, p0, Lcom/gen5w/launcher/svc/KmAsk;->kind:I
 
-    .line 67
+    .line 70
     iget v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->last:I
 
     add-int/lit8 v0, v0, 0x1
@@ -443,39 +514,39 @@
 
     iput v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->id:I
 
-    .line 68
+    .line 71
     const-wide/16 v0, 0x0
 
     iput-wide v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->sentAt:J
 
-    .line 69
+    .line 72
     const/4 v0, 0x0
 
     iput-object v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->answer:Ljava/lang/String;
 
-    .line 71
+    .line 74
     :cond_2e
     iput-wide p2, p0, Lcom/gen5w/launcher/svc/KmAsk;->lookedAt:J
 
-    .line 72
+    .line 75
     iget-object v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->answer:Ljava/lang/String;
 
     if-eqz v0, :cond_58
 
-    .line 73
+    .line 76
     invoke-direct {p0}, Lcom/gen5w/launcher/svc/KmAsk;->take()V
 
-    .line 74
+    .line 77
     iget-object v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->answer:Ljava/lang/String;
 
     iput-object v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->said:Ljava/lang/String;
 
-    .line 75
+    .line 78
     const/4 v0, 0x0
 
     iput v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->kind:I
 
-    .line 76
+    .line 79
     iget-object v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->said:Ljava/lang/String;
 
     const-string v1, "ok"
@@ -519,10 +590,10 @@
 
     move-wide v6, p6
 
-    .line 78
+    .line 81
     invoke-direct/range {v1 .. v7}, Lcom/gen5w/launcher/svc/KmAsk;->give(JJJ)V
 
-    .line 79
+    .line 82
     iget-wide v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->sentAt:J
 
     const-wide/16 v2, 0x0
@@ -539,9 +610,9 @@
 
     cmp-long v0, v0, v2
 
-    if-ltz v0, :cond_a0
+    if-ltz v0, :cond_a3
 
-    .line 80
+    .line 83
     :cond_71
     iget-object v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->home:Lcom/gen5w/launcher/svc/KmAsk$Home;
 
@@ -585,44 +656,47 @@
 
     move-result v0
 
-    if-eqz v0, :cond_a3
+    if-eqz v0, :cond_a6
 
-    .line 81
+    .line 84
     iput-wide p2, p0, Lcom/gen5w/launcher/svc/KmAsk;->sentAt:J
 
-    .line 88
-    :cond_a0
+    .line 85
+    invoke-direct {p0, p2, p3}, Lcom/gen5w/launcher/svc/KmAsk;->mayOpen(J)V
+
+    .line 92
+    :cond_a3
     const/4 v0, 0x1
 
     goto/16 :goto_14
 
-    .line 82
-    :cond_a3
+    .line 86
+    :cond_a6
     iget-wide v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->sentAt:J
 
     const-wide/16 v2, 0x0
 
     cmp-long v0, v0, v2
 
-    if-nez v0, :cond_a0
+    if-nez v0, :cond_a3
 
-    .line 83
+    .line 87
     invoke-direct {p0}, Lcom/gen5w/launcher/svc/KmAsk;->take()V
 
-    .line 84
+    .line 88
     const/4 v0, 0x0
 
     iput v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->kind:I
-    :try_end_b1
-    .catchall {:try_start_16 .. :try_end_b1} :catchall_b4
+    :try_end_b4
+    .catchall {:try_start_16 .. :try_end_b4} :catchall_b7
 
-    .line 85
+    .line 89
     const/4 v0, 0x0
 
     goto/16 :goto_14
 
-    .line 61
-    :catchall_b4
+    .line 64
+    :catchall_b7
     move-exception v0
 
     monitor-exit p0
@@ -634,7 +708,7 @@
     .registers 4
 
     .prologue
-    .line 161
+    .line 177
     monitor-enter p0
 
     :try_start_1
@@ -664,23 +738,23 @@
 
     if-eqz v0, :cond_22
 
-    .line 162
+    .line 178
     const/4 v0, 0x0
 
     iput v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->opened:I
 
-    .line 163
+    .line 179
     invoke-direct {p0}, Lcom/gen5w/launcher/svc/KmAsk;->takeBack()V
     :try_end_22
     .catchall {:try_start_1 .. :try_end_22} :catchall_24
 
-    .line 165
+    .line 181
     :cond_22
     monitor-exit p0
 
     return-void
 
-    .line 161
+    .line 177
     :catchall_24
     move-exception v0
 
@@ -693,7 +767,7 @@
     .registers 3
 
     .prologue
-    .line 169
+    .line 185
     monitor-enter p0
 
     :try_start_1
@@ -701,23 +775,23 @@
 
     if-ne v0, p1, :cond_b
 
-    .line 170
+    .line 186
     invoke-direct {p0}, Lcom/gen5w/launcher/svc/KmAsk;->back()V
 
-    .line 171
+    .line 187
     const/4 v0, 0x0
 
     iput v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->kind:I
     :try_end_b
     .catchall {:try_start_1 .. :try_end_b} :catchall_d
 
-    .line 173
+    .line 189
     :cond_b
     monitor-exit p0
 
     return-void
 
-    .line 169
+    .line 185
     :catchall_d
     move-exception v0
 
@@ -730,23 +804,23 @@
     .registers 2
 
     .prologue
-    .line 118
+    .line 122
     monitor-enter p0
 
     :try_start_1
     invoke-direct {p0}, Lcom/gen5w/launcher/svc/KmAsk;->take()V
 
-    .line 119
+    .line 123
     invoke-direct {p0}, Lcom/gen5w/launcher/svc/KmAsk;->takeBack()V
     :try_end_7
     .catchall {:try_start_1 .. :try_end_7} :catchall_9
 
-    .line 120
+    .line 124
     monitor-exit p0
 
     return-void
 
-    .line 118
+    .line 122
     :catchall_9
     move-exception v0
 
@@ -759,7 +833,7 @@
     .registers 16
 
     .prologue
-    .line 93
+    .line 97
     monitor-enter p0
 
     :try_start_1
@@ -781,11 +855,11 @@
 
     if-eqz v0, :cond_14
 
-    .line 94
+    .line 98
     :cond_11
     const/4 v0, 0x0
 
-    .line 97
+    .line 101
     :goto_12
     monitor-exit p0
 
@@ -800,18 +874,18 @@
 
     move-wide v6, p6
 
-    .line 96
+    .line 100
     :try_start_18
     invoke-direct/range {v1 .. v7}, Lcom/gen5w/launcher/svc/KmAsk;->give(JJJ)V
     :try_end_1b
     .catchall {:try_start_18 .. :try_end_1b} :catchall_1d
 
-    .line 97
+    .line 101
     const/4 v0, 0x1
 
     goto :goto_12
 
-    .line 93
+    .line 97
     :catchall_1d
     move-exception v0
 
@@ -828,7 +902,7 @@
 
     const/4 v0, 0x1
 
-    .line 102
+    .line 106
     monitor-enter p0
 
     :try_start_3
@@ -846,26 +920,26 @@
 
     if-ltz v2, :cond_1a
 
-    .line 103
+    .line 107
     :cond_11
     const/4 v0, 0x0
 
     iput v0, p0, Lcom/gen5w/launcher/svc/KmAsk;->opened:I
 
-    .line 104
+    .line 108
     invoke-direct {p0}, Lcom/gen5w/launcher/svc/KmAsk;->takeBack()V
     :try_end_17
     .catchall {:try_start_3 .. :try_end_17} :catchall_49
 
     move v0, v1
 
-    .line 113
+    .line 117
     :goto_18
     monitor-exit p0
 
     return v0
 
-    .line 107
+    .line 111
     :cond_1a
     if-eqz p1, :cond_4c
 
@@ -878,12 +952,12 @@
 
     if-nez v1, :cond_4c
 
-    .line 108
+    .line 112
     const/4 v1, 0x1
 
     iput-boolean v1, p0, Lcom/gen5w/launcher/svc/KmAsk;->backGiven:Z
 
-    .line 109
+    .line 113
     iget-object v1, p0, Lcom/gen5w/launcher/svc/KmAsk;->home:Lcom/gen5w/launcher/svc/KmAsk$Home;
 
     const/4 v2, 0x1
@@ -920,7 +994,7 @@
 
     goto :goto_18
 
-    .line 102
+    .line 106
     :catchall_49
     move-exception v0
 
@@ -928,7 +1002,7 @@
 
     throw v0
 
-    .line 111
+    .line 115
     :cond_4c
     :try_start_4c
     invoke-direct {p0}, Lcom/gen5w/launcher/svc/KmAsk;->takeBack()V
@@ -942,7 +1016,7 @@
     .registers 2
 
     .prologue
-    .line 183
+    .line 199
     monitor-enter p0
 
     :try_start_1

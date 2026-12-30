@@ -14,8 +14,8 @@ import java.util.Map;
 
 /**
  * The switch for the OBD adapter. Off means that the OBD app never tries the Bluetooth connection, also not after the next start of the car: that app
- * keeps its own mark for it (palisade-obd/disabled), which it looks at before it does anything. The wish goes to it at once; when it is not up yet (the
- * first minute after a start), it finds the wish in a file here before it begins (svc/collector.sh).
+ * keeps its own mark for it (km-obd/off), which it looks at before it does anything. The wish goes to it at once; when it is not up yet (the
+ * first minute after a start), it finds the wish in a file here before it begins (obd/).
  */
 final class KmObd {
     private static final String KEY = "obd_link";

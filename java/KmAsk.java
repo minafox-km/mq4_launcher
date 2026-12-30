@@ -9,6 +9,9 @@ package com.gen5w.launcher.svc;
  * behind it: a call came, or the minute was over, and the music was asked for all the same (GitHub PR 3 and 4). The leave is given beside the socket, where
  * the launcher looks at the moment when it acts: "number|until", for a moment only, given anew as long as all is well and taken away at once when a call
  * comes. When this service hangs or ends, the leave runs out by itself.
+ *
+ * The leave for the way back from the Bluetooth player does not wait for the answer "ok": the player covers the home screen, which then lets go of the
+ * socket, and the answer can be lost (GitHub PR 4). From the leave to open it on, the screen may be open. The launcher uses it only when it has opened it.
  */
 final class KmAsk {
     /** The home launcher is not in front. */
@@ -45,7 +48,7 @@ final class KmAsk {
     private String answer;
     private String said = "";
     private boolean given;
-    /** The question whose screen is open. */
+    /** The question whose screen is open, or may be. */
     private int opened;
     private long openedAt;
     private boolean backGiven;
@@ -79,6 +82,7 @@ final class KmAsk {
         if (sentAt == 0 || now - sentAt >= AGAIN) {
             if (home.send("M|" + kind + "|" + id + "\n")) {
                 sentAt = now;
+                mayOpen(now);
             } else if (sentAt == 0) {
                 take();
                 this.kind = 0;
@@ -126,6 +130,16 @@ final class KmAsk {
         } else {
             given = true;
             home.leave(false, id + "|" + Math.min(until, now + lease));
+            if (sentAt > 0) {
+                mayOpen(now);
+            }
+        }
+    }
+
+    private void mayOpen(long now) {
+        if (kind == KmRoad.BLUETOOTH && given) {
+            opened = id;
+            openedAt = now;
         }
     }
 
@@ -152,6 +166,8 @@ final class KmAsk {
             if (kind == KmRoad.BLUETOOTH && answer.equals("ok")) {
                 opened = id;
                 openedAt = now;
+            } else {
+                closed("" + id);
             }
         }
     }

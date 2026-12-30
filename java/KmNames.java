@@ -31,7 +31,7 @@ final class KmNames {
     /** The split screen's page with the map. */
     private static final int MAP = 3;
     /** The side launcher, whose card is higher than wide. */
-    private static final boolean SIDE = KmNames.class.getName().startsWith("com.mq4.sidewidget");
+    private static final boolean SIDE = KmNames.class.getName().startsWith("km.mq4.side");
     /** What the navigation draws for the split screen: 630 high under a status bar, 720 without one. The higher one has the shape of the side card. */
     static final int WIDE = 640;
     static final int HIGH = SIDE ? 720 : 630;

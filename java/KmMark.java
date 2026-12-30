@@ -90,7 +90,7 @@ final class KmMark {
 
     private static boolean ours(int pid) {
         String n = name(new File("/proc/" + pid));
-        return "com.gen5w.launcher".equals(n) || "com.mq4.sidewidget".equals(n);
+        return "com.gen5w.launcher".equals(n) || "km.mq4.side".equals(n);
     }
 
     /** The navigation has one such picture, and who gives it back late takes it from the next one too: so the other launcher is asked for it and is done first. */

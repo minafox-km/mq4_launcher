@@ -35,7 +35,7 @@
     .end annotation
 
     .prologue
-    .line 181
+    .line 183
     iput-object p1, p0, Lcom/gen5w/launcher/render/KmAgain$3;->this$0:Lcom/gen5w/launcher/render/KmAgain;
 
     iput p2, p0, Lcom/gen5w/launcher/render/KmAgain$3;->val$number:I
@@ -53,7 +53,7 @@
     .registers 7
 
     .prologue
-    .line 185
+    .line 187
     :try_start_0
     const-string v0, "com.daudio.av.app.btaudio.ui"
 
@@ -70,7 +70,7 @@
 
     if-eqz v0, :cond_42
 
-    .line 186
+    .line 188
     new-instance v0, Landroid/content/Intent;
 
     const-string v1, "android.intent.action.MAIN"
@@ -100,12 +100,12 @@
 
     const/high16 v1, 0x10000000
 
-    .line 187
+    .line 189
     invoke-virtual {v0, v1}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
 
     move-result-object v0
 
-    .line 188
+    .line 190
     const-string v1, "sys.km.back"
 
     iget v2, p0, Lcom/gen5w/launcher/render/KmAgain$3;->val$number:I
@@ -117,7 +117,7 @@
 
     if-eqz v1, :cond_5f
 
-    .line 189
+    .line 191
     iget-object v1, p0, Lcom/gen5w/launcher/render/KmAgain$3;->this$0:Lcom/gen5w/launcher/render/KmAgain;
 
     # getter for: Lcom/gen5w/launcher/render/KmAgain;->context:Landroid/content/Context;
@@ -129,7 +129,7 @@
     :try_end_42
     .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_42} :catch_75
 
-    .line 198
+    .line 200
     :cond_42
     :goto_42
     const/4 v0, 0x0
@@ -137,7 +137,7 @@
     # setter for: Lcom/gen5w/launcher/render/KmAgain;->shown:Z
     invoke-static {v0}, Lcom/gen5w/launcher/render/KmAgain;->access$902(Z)Z
 
-    .line 199
+    .line 201
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -160,11 +160,11 @@
 
     invoke-static {v0}, Lcom/gen5w/launcher/render/KmGuide;->say(Ljava/lang/String;)V
 
-    .line 200
+    .line 202
     :goto_5e
     return-void
 
-    .line 190
+    .line 192
     :cond_5f
     :try_start_5f
     invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
@@ -177,7 +177,7 @@
 
     if-gez v0, :cond_42
 
-    .line 191
+    .line 193
     iget-object v0, p0, Lcom/gen5w/launcher/render/KmAgain$3;->this$0:Lcom/gen5w/launcher/render/KmAgain;
 
     iget v1, p0, Lcom/gen5w/launcher/render/KmAgain$3;->val$number:I
@@ -193,11 +193,11 @@
 
     goto :goto_5e
 
-    .line 195
+    .line 197
     :catch_75
     move-exception v0
 
-    .line 196
+    .line 198
     const-string v1, "KmAgain"
 
     new-instance v2, Ljava/lang/StringBuilder;

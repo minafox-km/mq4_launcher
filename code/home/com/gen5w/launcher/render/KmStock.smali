@@ -371,7 +371,7 @@
 
     move-result-object v0
 
-    const-string v1, "sidewidget"
+    const-string v1, "mq4.side"
 
     invoke-virtual {v0, v1}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
 

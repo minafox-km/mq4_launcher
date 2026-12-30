@@ -60,7 +60,7 @@
 
 .field static final PARTS:[Ljava/lang/String;
 
-.field static final PKG:Ljava/lang/String; = "com.palisade.aawidget"
+.field static final PKG:Ljava/lang/String; = "km.obd"
 
 .field private static final PORT:I = 0xbacc
 
@@ -5317,7 +5317,7 @@
     .line 333
     new-instance v0, Ljava/io/File;
 
-    const-string v1, "/data/local/tmp/palisade-aawidget/km-check.txt"
+    const-string v1, "/data/local/tmp/km-obd/check.txt"
 
     invoke-direct {v0, v1}, Ljava/io/File;-><init>(Ljava/lang/String;)V
 
@@ -7844,7 +7844,7 @@
 
     const/4 v1, 0x1
 
-    const-string v2, "OBD \uc571\uc5d0 \uc5f0\uacb0\ud558\uc9c0 \ubabb\ud588\uc5b4\uc694. MQ4 OBD Widget\uc774 \uc124\uce58\ub418\uc5b4 \uc788\ub294\uc9c0 \ud655\uc778\ud574 \uc8fc\uc138\uc694."
+    const-string v2, "OBD \uc571\uc5d0 \uc5f0\uacb0\ud558\uc9c0 \ubabb\ud588\uc5b4\uc694. MQ4 OBD\uac00 \uc124\uce58\ub418\uc5b4 \uc788\ub294\uc9c0 \ud655\uc778\ud574 \uc8fc\uc138\uc694."
 
     aput-object v2, v0, v1
 
@@ -8099,7 +8099,7 @@
 
     const/4 v1, 0x1
 
-    const-string v2, "\uc774 \ucc3d\uc744 \uc4f0\ub824\uba74 MQ4 OBD Widget\uc744 1.6.4 \uc774\uc0c1\uc73c\ub85c \uc62c\ub824 \uc8fc\uc138\uc694."
+    const-string v2, "\uc774 \ucc3d\uc744 \uc4f0\ub824\uba74 MQ4 OBD\ub97c \uc0c8 \ubc84\uc804\uc73c\ub85c \uc62c\ub824 \uc8fc\uc138\uc694."
 
     aput-object v2, v0, v1
 
@@ -12546,9 +12546,9 @@
 
     new-instance v2, Landroid/content/ComponentName;
 
-    const-string v3, "com.palisade.aawidget"
+    const-string v3, "km.obd"
 
-    const-string v4, "com.palisade.aawidget.SettingsActivity"
+    const-string v4, "km.obd.Screen"
 
     invoke-direct {v2, v3, v4}, Landroid/content/ComponentName;-><init>(Ljava/lang/String;Ljava/lang/String;)V
 
@@ -13306,32 +13306,6 @@
 
     aput-wide v6, v1, v10
 
-    .line 1109
-    aget-wide v6, v1, v2
-
-    aget-wide v8, v1, v2
-
-    cmpl-double v0, v6, v8
-
-    if-eqz v0, :cond_49
-
-    aget-wide v6, v1, v10
-
-    aget-wide v8, v1, v10
-
-    cmpl-double v0, v6, v8
-
-    if-nez v0, :cond_4b
-
-    :cond_49
-    move-object v0, v1
-
-    .line 1121
-    :goto_4a
-    return-object v0
-
-    .line 1110
-    :cond_4b
     const-string v0, "huTpP"
 
     invoke-interface {p0, v0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
@@ -13340,119 +13314,11 @@
 
     check-cast v0, Ljava/lang/String;
 
-    invoke-static {v0}, Lcom/gen5w/launcher/render/KmGuide;->tyres(Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v1, v0}, Lcom/gen5w/launcher/render/KmGuide;->fill([DLjava/lang/String;)[D
 
     move-result-object v0
 
-    .line 1111
-    if-nez v0, :cond_5c
-
-    new-array v0, v2, [Ljava/lang/String;
-
-    .line 1112
-    :goto_57
-    array-length v3, v0
-
-    if-eq v3, v11, :cond_63
-
-    move-object v0, v1
-
-    goto :goto_4a
-
-    .line 1111
-    :cond_5c
-    const-string v3, "/"
-
-    invoke-virtual {v0, v3}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
-
-    move-result-object v0
-
-    goto :goto_57
-
-    :cond_63
-    move v6, v2
-
-    .line 1113
-    :goto_64
-    if-ge v6, v11, :cond_a1
-
-    .line 1115
-    :try_start_66
-    aget-object v2, v0, v6
-
-    invoke-virtual {v2}, Ljava/lang/String;->trim()Ljava/lang/String;
-
-    move-result-object v2
-
-    invoke-static {v2}, Ljava/lang/Double;->parseDouble(Ljava/lang/String;)D
-
-    move-result-wide v2
-
-    .line 1116
-    const-wide/high16 v8, 0x402e000000000000L    # 15.0
-
-    cmpl-double v7, v2, v8
-
-    if-ltz v7, :cond_85
-
-    const-wide v8, 0x4051800000000000L    # 70.0
-
-    cmpg-double v7, v2, v8
-
-    if-gtz v7, :cond_85
-
-    :goto_7f
-    aput-wide v2, v1, v6
-    :try_end_81
-    .catch Ljava/lang/NumberFormatException; {:try_start_66 .. :try_end_81} :catch_9d
-
-    .line 1113
-    :goto_81
-    add-int/lit8 v2, v6, 0x1
-
-    move v6, v2
-
-    goto :goto_64
-
-    .line 1116
-    :cond_85
-    const-wide/high16 v8, 0x4059000000000000L    # 100.0
-
-    cmpl-double v7, v2, v8
-
-    if-ltz v7, :cond_9b
-
-    const-wide v8, 0x407e300000000000L    # 483.0
-
-    cmpg-double v7, v2, v8
-
-    if-gtz v7, :cond_9b
-
-    const-wide v8, 0x401b947ae147ae14L    # 6.895
-
-    div-double/2addr v2, v8
-
-    goto :goto_7f
-
-    :cond_9b
-    move-wide v2, v4
-
-    goto :goto_7f
-
-    .line 1117
-    :catch_9d
-    move-exception v2
-
-    .line 1118
-    aput-wide v4, v1, v6
-
-    goto :goto_81
-
-    :cond_a1
-    move-object v0, v1
-
-    .line 1121
-    goto :goto_4a
+    return-object v0
 .end method
 
 .method static value(Ljava/util/Map;Ljava/lang/String;)D

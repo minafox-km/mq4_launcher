@@ -19,7 +19,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * What the car itself knows, for the launchers' own screens, only while one of them listens:
- * "G|..." the turn the stock navigation sends to the cluster, "T|fl|fr|rl|rr" the tyre pressures (psi) of the vehicle network.
+ * "G|..." the turn the stock navigation sends to the cluster, "T|fl/fr/rl/rr" the tyre pressures (psi) of the vehicle network, "-" for one not known.
  * "A|n" AUTO HOLD: 0 off, 1 on, 2 holding the car, -1 not known. Only reads.
  * A listener says first who it is ("R|home"): music is asked for with "M|kind|number" at the home launcher alone, which answers "K|number|ok" (KmAsk); "N|number" takes the question back.
  */
@@ -459,7 +459,7 @@ final class KmRoad {
             return null;
         }
 
-        /** null: the item is not in this frame; "": it is, but the car does not know the pressures yet. */
+        /** null: the item is not in this frame; "": it is, but the car does not know any pressure yet. One that it does not know alone is "-". */
         static String find(byte[] b, int from, int to) {
             if (to - from < 14 || (b[from] & 255) != 0xc7) {
                 return null;
@@ -470,14 +470,14 @@ final class KmRoad {
                 }
                 if (b[i] == 0 && (b[i + 1] & 255) == 0xb4) {
                     StringBuilder s = new StringBuilder();
+                    boolean any = false;
                     for (int k = 0; k < 4; k++) {
                         int v = b[i + 7 + k] & 255;
-                        if (v < 5 || v > 80) {
-                            return "";
-                        }
-                        s.append(k > 0 ? "/" : "").append(v);
+                        boolean is = v >= 5 && v <= 80;
+                        any |= is;
+                        s.append(k > 0 ? "/" : "").append(is ? "" + v : "-");
                     }
-                    return s.toString();
+                    return any ? s.toString() : "";
                 }
             }
             return null;

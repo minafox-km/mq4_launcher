@@ -2626,7 +2626,7 @@
 
     iget-object v0, p0, Lcom/gen5w/launcher/svc/HomeSwitcher;->pmHelper:Lcom/gen5w/launcher/svc/PreferredHomeHelper;
 
-    const-string v3, "com.mq4.sidewidget"
+    const-string v3, "km.mq4.side"
 
     invoke-virtual {v0, v3}, Lcom/gen5w/launcher/svc/PreferredHomeHelper;->getPackageUid(Ljava/lang/String;)I
 

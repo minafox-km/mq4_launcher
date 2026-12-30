@@ -149,7 +149,7 @@
 
     aput-object v3, v2, v0
 
-    const-string v3, "com.mq4.sidewidget.MediaFeed"
+    const-string v3, "km.mq4.side.MediaFeed"
 
     aput-object v3, v2, v4
 

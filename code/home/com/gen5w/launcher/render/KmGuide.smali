@@ -258,46 +258,46 @@
 
     const/4 v1, 0x0
 
-    .line 470
+    .line 488
     invoke-virtual {p0}, Landroid/graphics/Canvas;->save()I
 
-    .line 471
+    .line 489
     invoke-virtual {p0, p1, p2}, Landroid/graphics/Canvas;->translate(FF)V
 
-    .line 472
+    .line 490
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
     const/4 v2, -0x1
 
     invoke-virtual {v0, v2}, Landroid/graphics/Paint;->setColor(I)V
 
-    .line 473
+    .line 491
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
     const/high16 v2, 0x41100000    # 9.0f
 
     invoke-virtual {v0, v2}, Landroid/graphics/Paint;->setStrokeWidth(F)V
 
-    .line 474
+    .line 492
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
     sget-object v2, Landroid/graphics/Paint$Cap;->ROUND:Landroid/graphics/Paint$Cap;
 
     invoke-virtual {v0, v2}, Landroid/graphics/Paint;->setStrokeCap(Landroid/graphics/Paint$Cap;)V
 
-    .line 475
+    .line 493
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
     sget-object v2, Landroid/graphics/Paint$Join;->ROUND:Landroid/graphics/Paint$Join;
 
     invoke-virtual {v0, v2}, Landroid/graphics/Paint;->setStrokeJoin(Landroid/graphics/Paint$Join;)V
 
-    .line 476
+    .line 494
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->ARROW:Landroid/graphics/Path;
 
     invoke-virtual {v0}, Landroid/graphics/Path;->rewind()V
 
-    .line 480
+    .line 498
     const/16 v0, 0x3e8
 
     if-eq p3, v0, :cond_36
@@ -306,7 +306,7 @@
 
     if-ne p3, v0, :cond_c2
 
-    .line 481
+    .line 499
     :cond_36
     const/16 v0, 0x3e8
 
@@ -314,7 +314,7 @@
 
     const/high16 v0, -0x40800000    # -1.0f
 
-    .line 482
+    .line 500
     :goto_3c
     sget-object v2, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
@@ -322,7 +322,7 @@
 
     invoke-virtual {v2, v5}, Landroid/graphics/Paint;->setStyle(Landroid/graphics/Paint$Style;)V
 
-    .line 483
+    .line 501
     sget-object v2, Lcom/gen5w/launcher/render/KmGuide;->BOX:Landroid/graphics/RectF;
 
     const/high16 v5, -0x3e200000    # -28.0f
@@ -331,7 +331,7 @@
 
     invoke-virtual {v2, v9, v5, v8, v6}, Landroid/graphics/RectF;->set(FFFF)V
 
-    .line 484
+    .line 502
     sget-object v2, Lcom/gen5w/launcher/render/KmGuide;->ARROW:Landroid/graphics/Path;
 
     mul-float v5, v9, v0
@@ -340,7 +340,7 @@
 
     invoke-virtual {v2, v5, v6}, Landroid/graphics/Path;->moveTo(FF)V
 
-    .line 485
+    .line 503
     sget-object v2, Lcom/gen5w/launcher/render/KmGuide;->ARROW:Landroid/graphics/Path;
 
     mul-float v5, v9, v0
@@ -349,7 +349,7 @@
 
     invoke-virtual {v2, v5, v6}, Landroid/graphics/Path;->lineTo(FF)V
 
-    .line 486
+    .line 504
     sget-object v6, Lcom/gen5w/launcher/render/KmGuide;->ARROW:Landroid/graphics/Path;
 
     sget-object v7, Lcom/gen5w/launcher/render/KmGuide;->BOX:Landroid/graphics/RectF;
@@ -370,7 +370,7 @@
     :goto_6c
     invoke-virtual {v6, v7, v5, v2, v4}, Landroid/graphics/Path;->arcTo(Landroid/graphics/RectF;FFZ)V
 
-    .line 487
+    .line 505
     sget-object v2, Lcom/gen5w/launcher/render/KmGuide;->ARROW:Landroid/graphics/Path;
 
     mul-float v4, v8, v0
@@ -379,20 +379,20 @@
 
     invoke-virtual {v2, v4, v5}, Landroid/graphics/Path;->lineTo(FF)V
 
-    .line 488
+    .line 506
     sget-object v2, Lcom/gen5w/launcher/render/KmGuide;->ARROW:Landroid/graphics/Path;
 
     sget-object v4, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
     invoke-virtual {p0, v2, v4}, Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V
 
-    .line 489
+    .line 507
     mul-float v2, v8, v0
 
-    .line 490
+    .line 508
     const/high16 v0, 0x41200000    # 10.0f
 
-    .line 524
+    .line 542
     :goto_83
     sget-object v4, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
@@ -400,57 +400,57 @@
 
     invoke-virtual {v4, v5}, Landroid/graphics/Paint;->setStyle(Landroid/graphics/Paint$Style;)V
 
-    .line 525
+    .line 543
     invoke-virtual {p0, v2, v0}, Landroid/graphics/Canvas;->translate(FF)V
 
-    .line 526
+    .line 544
     invoke-virtual {p0, v3}, Landroid/graphics/Canvas;->rotate(F)V
 
-    .line 527
+    .line 545
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->ARROW:Landroid/graphics/Path;
 
     invoke-virtual {v0}, Landroid/graphics/Path;->rewind()V
 
-    .line 528
+    .line 546
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->ARROW:Landroid/graphics/Path;
 
     const/high16 v2, -0x3e700000    # -18.0f
 
     invoke-virtual {v0, v1, v2}, Landroid/graphics/Path;->moveTo(FF)V
 
-    .line 529
+    .line 547
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->ARROW:Landroid/graphics/Path;
 
     const/high16 v1, 0x40a00000    # 5.0f
 
     invoke-virtual {v0, v8, v1}, Landroid/graphics/Path;->lineTo(FF)V
 
-    .line 530
+    .line 548
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->ARROW:Landroid/graphics/Path;
 
     const/high16 v1, 0x40a00000    # 5.0f
 
     invoke-virtual {v0, v9, v1}, Landroid/graphics/Path;->lineTo(FF)V
 
-    .line 531
+    .line 549
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->ARROW:Landroid/graphics/Path;
 
     invoke-virtual {v0}, Landroid/graphics/Path;->close()V
 
-    .line 532
+    .line 550
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->ARROW:Landroid/graphics/Path;
 
     sget-object v1, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
     invoke-virtual {p0, v0, v1}, Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V
 
-    .line 533
+    .line 551
     invoke-virtual {p0}, Landroid/graphics/Canvas;->restore()V
 
-    .line 534
+    .line 552
     return-void
 
-    .line 481
+    .line 499
     :cond_ba
     const/high16 v0, 0x3f800000    # 1.0f
 
@@ -459,7 +459,7 @@
     :cond_bd
     move v5, v1
 
-    .line 486
+    .line 504
     goto :goto_67
 
     :cond_bf
@@ -467,7 +467,7 @@
 
     goto :goto_6c
 
-    .line 492
+    .line 510
     :cond_c2
     const/16 v0, 0x7d0
 
@@ -477,21 +477,21 @@
 
     if-ge p3, v0, :cond_e8
 
-    .line 493
+    .line 511
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
     sget-object v2, Landroid/graphics/Paint$Style;->STROKE:Landroid/graphics/Paint$Style;
 
     invoke-virtual {v0, v2}, Landroid/graphics/Paint;->setStyle(Landroid/graphics/Paint$Style;)V
 
-    .line 494
+    .line 512
     const/high16 v0, -0x3f800000    # -4.0f
 
     sget-object v2, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
     invoke-virtual {p0, v1, v0, v8, v2}, Landroid/graphics/Canvas;->drawCircle(FFFLandroid/graphics/Paint;)V
 
-    .line 495
+    .line 513
     const/high16 v2, 0x41500000    # 13.0f
 
     const/high16 v4, 0x42000000    # 32.0f
@@ -504,17 +504,17 @@
 
     invoke-virtual/range {v0 .. v5}, Landroid/graphics/Canvas;->drawLine(FFFFLandroid/graphics/Paint;)V
 
-    .line 497
+    .line 515
     const/high16 v0, -0x3e400000    # -24.0f
 
     move v3, v1
 
     move v2, v1
 
-    .line 498
+    .line 516
     goto :goto_83
 
-    .line 499
+    .line 517
     :cond_e8
     if-ltz p3, :cond_ee
 
@@ -522,7 +522,7 @@
 
     if-ne p3, v0, :cond_10b
 
-    .line 500
+    .line 518
     :cond_ee
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
@@ -530,13 +530,13 @@
 
     invoke-virtual {v0, v2}, Landroid/graphics/Paint;->setStyle(Landroid/graphics/Paint$Style;)V
 
-    .line 501
+    .line 519
     :goto_f5
     const/4 v0, 0x4
 
     if-ge v4, v0, :cond_105
 
-    .line 502
+    .line 520
     mul-int/lit8 v0, v4, 0xf
 
     rsub-int/lit8 v0, v0, 0x1e
@@ -547,12 +547,12 @@
 
     invoke-virtual {p0, v1, v0, v2}, Landroid/graphics/Canvas;->drawPoint(FFLandroid/graphics/Paint;)V
 
-    .line 501
+    .line 519
     add-int/lit8 v4, v4, 0x1
 
     goto :goto_f5
 
-    .line 505
+    .line 523
     :cond_105
     const/high16 v0, -0x3e600000    # -20.0f
 
@@ -560,10 +560,10 @@
 
     move v2, v1
 
-    .line 506
+    .line 524
     goto/16 :goto_83
 
-    .line 508
+    .line 526
     :cond_10b
     int-to-double v2, p3
 
@@ -571,21 +571,21 @@
 
     move-result-wide v2
 
-    .line 509
+    .line 527
     invoke-static {v2, v3}, Ljava/lang/Math;->sin(D)D
 
     move-result-wide v6
 
     double-to-float v5, v6
 
-    .line 510
+    .line 528
     invoke-static {v2, v3}, Ljava/lang/Math;->cos(D)D
 
     move-result-wide v2
 
     double-to-float v6, v2
 
-    .line 511
+    .line 529
     const/16 v0, 0x64
 
     if-le p3, v0, :cond_160
@@ -598,7 +598,7 @@
 
     move v2, v0
 
-    .line 512
+    .line 530
     :goto_124
     const/16 v0, 0xf
 
@@ -611,13 +611,13 @@
     :cond_12c
     move v3, v1
 
-    .line 513
+    .line 531
     :goto_12d
     if-eqz v2, :cond_16c
 
     const/high16 v0, 0x42080000    # 34.0f
 
-    .line 514
+    .line 532
     :goto_131
     sget-object v4, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
@@ -625,7 +625,7 @@
 
     invoke-virtual {v4, v7}, Landroid/graphics/Paint;->setStyle(Landroid/graphics/Paint$Style;)V
 
-    .line 515
+    .line 533
     neg-float v4, v5
 
     if-eqz v2, :cond_16f
@@ -637,41 +637,41 @@
 
     mul-float/2addr v2, v4
 
-    .line 516
+    .line 534
     sget-object v4, Lcom/gen5w/launcher/render/KmGuide;->ARROW:Landroid/graphics/Path;
 
     const/high16 v7, 0x42000000    # 32.0f
 
     invoke-virtual {v4, v2, v7}, Landroid/graphics/Path;->moveTo(FF)V
 
-    .line 517
+    .line 535
     sget-object v4, Lcom/gen5w/launcher/render/KmGuide;->ARROW:Landroid/graphics/Path;
 
     invoke-virtual {v4, v2, v3}, Landroid/graphics/Path;->lineTo(FF)V
 
-    .line 518
+    .line 536
     mul-float v4, v5, v0
 
     add-float/2addr v2, v4
 
-    .line 519
+    .line 537
     mul-float/2addr v0, v6
 
     sub-float v0, v3, v0
 
-    .line 520
+    .line 538
     sget-object v3, Lcom/gen5w/launcher/render/KmGuide;->ARROW:Landroid/graphics/Path;
 
     invoke-virtual {v3, v2, v0}, Landroid/graphics/Path;->lineTo(FF)V
 
-    .line 521
+    .line 539
     sget-object v3, Lcom/gen5w/launcher/render/KmGuide;->ARROW:Landroid/graphics/Path;
 
     sget-object v4, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
     invoke-virtual {p0, v3, v4}, Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V
 
-    .line 522
+    .line 540
     int-to-float v3, p3
 
     goto/16 :goto_83
@@ -679,10 +679,10 @@
     :cond_160
     move v2, v4
 
-    .line 511
+    .line 529
     goto :goto_124
 
-    .line 512
+    .line 530
     :cond_162
     if-eqz v2, :cond_168
 
@@ -699,13 +699,13 @@
 
     goto :goto_12d
 
-    .line 513
+    .line 531
     :cond_16c
     const/high16 v0, 0x41b80000    # 23.0f
 
     goto :goto_131
 
-    .line 515
+    .line 533
     :cond_16f
     const/16 v2, 0x9
 
@@ -744,34 +744,34 @@
     .registers 15
 
     .prologue
-    .line 411
+    .line 429
     invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
 
     move-result-wide v2
 
-    .line 412
+    .line 430
     invoke-static {v2, v3}, Lcom/gen5w/launcher/render/KmGuide;->on(J)Z
 
     move-result v0
 
     if-nez v0, :cond_b
 
-    .line 447
+    .line 465
     :cond_a
     :goto_a
     return-void
 
-    .line 415
+    .line 433
     :cond_b
     sget v8, Lcom/gen5w/launcher/render/KmGuide;->angle:I
 
-    .line 416
+    .line 434
     sget v9, Lcom/gen5w/launcher/render/KmGuide;->turn:I
 
-    .line 417
+    .line 435
     const/high16 v1, 0x42580000    # 54.0f
 
-    .line 418
+    .line 436
     invoke-virtual {p1}, Landroid/view/View;->getWidth()I
 
     move-result v0
@@ -786,7 +786,7 @@
 
     int-to-float v10, v0
 
-    .line 419
+    .line 437
     invoke-virtual {p1}, Landroid/view/View;->getHeight()I
 
     move-result v0
@@ -799,7 +799,7 @@
 
     sub-float v11, v0, v1
 
-    .line 420
+    .line 438
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->BOX:Landroid/graphics/RectF;
 
     const/high16 v4, 0x41400000    # 12.0f
@@ -808,14 +808,14 @@
 
     invoke-virtual {v0, v4, v11, v10, v5}, Landroid/graphics/RectF;->set(FFFF)V
 
-    .line 421
+    .line 439
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
     sget-object v4, Landroid/graphics/Paint$Style;->FILL:Landroid/graphics/Paint$Style;
 
     invoke-virtual {v0, v4}, Landroid/graphics/Paint;->setStyle(Landroid/graphics/Paint$Style;)V
 
-    .line 422
+    .line 440
     sget-object v4, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
     invoke-static {}, Lcom/gen5w/launcher/render/DayTheme;->isDay()Z
@@ -829,7 +829,7 @@
     :goto_43
     invoke-virtual {v4, v0}, Landroid/graphics/Paint;->setColor(I)V
 
-    .line 423
+    .line 441
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->BOX:Landroid/graphics/RectF;
 
     const/high16 v4, 0x41800000    # 16.0f
@@ -840,10 +840,10 @@
 
     invoke-virtual {p0, v0, v4, v5, v6}, Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V
 
-    .line 424
+    .line 442
     invoke-virtual {p0}, Landroid/graphics/Canvas;->save()I
 
-    .line 425
+    .line 443
     const/high16 v0, 0x42380000    # 46.0f
 
     const/high16 v4, 0x40000000    # 2.0f
@@ -854,31 +854,31 @@
 
     invoke-virtual {p0, v0, v1}, Landroid/graphics/Canvas;->translate(FF)V
 
-    .line 426
+    .line 444
     const v0, 0x3f147ae1    # 0.58f
 
     const v1, 0x3f147ae1    # 0.58f
 
     invoke-virtual {p0, v0, v1}, Landroid/graphics/Canvas;->scale(FF)V
 
-    .line 427
+    .line 445
     const/4 v0, 0x0
 
     const/4 v1, 0x0
 
     invoke-static {p0, v0, v1, v8}, Lcom/gen5w/launcher/render/KmGuide;->arrow(Landroid/graphics/Canvas;FFI)V
 
-    .line 428
+    .line 446
     invoke-virtual {p0}, Landroid/graphics/Canvas;->restore()V
 
-    .line 429
+    .line 447
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
     sget-object v1, Landroid/graphics/Paint$Align;->LEFT:Landroid/graphics/Paint$Align;
 
     invoke-virtual {v0, v1}, Landroid/graphics/Paint;->setTextAlign(Landroid/graphics/Paint$Align;)V
 
-    .line 430
+    .line 448
     sget-wide v0, Lcom/gen5w/launcher/render/KmGuide;->timeAt:J
 
     sub-long v0, v2, v0
@@ -897,7 +897,7 @@
 
     move-result v0
 
-    .line 431
+    .line 449
     :goto_87
     new-instance v1, Ljava/lang/StringBuilder;
 
@@ -935,28 +935,28 @@
 
     move-result-object v1
 
-    .line 432
+    .line 450
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
     sget-object v2, Landroid/graphics/Typeface;->DEFAULT:Landroid/graphics/Typeface;
 
     invoke-virtual {v0, v2}, Landroid/graphics/Paint;->setTypeface(Landroid/graphics/Typeface;)Landroid/graphics/Typeface;
 
-    .line 433
+    .line 451
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
     const/high16 v2, 0x41a80000    # 21.0f
 
     invoke-virtual {v0, v2}, Landroid/graphics/Paint;->setTextSize(F)V
 
-    .line 434
+    .line 452
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
     invoke-virtual {v0, v1}, Landroid/graphics/Paint;->measureText(Ljava/lang/String;)F
 
     move-result v12
 
-    .line 435
+    .line 453
     const/high16 v0, 0x41800000    # 16.0f
 
     sub-float v0, v10, v0
@@ -981,18 +981,18 @@
 
     invoke-static/range {v0 .. v7}, Lcom/gen5w/launcher/render/KmGuide;->text(Landroid/graphics/Canvas;Ljava/lang/String;FFFIFZ)V
 
-    .line 436
+    .line 454
     const/16 v0, 0xfa0
 
     if-ne v8, v0, :cond_188
 
     const-string v1, "\uacbd\ub85c \ub2e4\uc2dc \ucc3e\ub294 \uc911"
 
-    .line 437
+    .line 455
     :goto_dc
     const/high16 v2, 0x42a00000    # 80.0f
 
-    .line 438
+    .line 456
     const/high16 v0, 0x42000000    # 32.0f
 
     sub-float v0, v10, v0
@@ -1001,7 +1001,7 @@
 
     sub-float v6, v0, v2
 
-    .line 439
+    .line 457
     const/high16 v0, 0x42140000    # 37.0f
 
     add-float v3, v11, v0
@@ -1016,21 +1016,21 @@
 
     invoke-static/range {v0 .. v7}, Lcom/gen5w/launcher/render/KmGuide;->text(Landroid/graphics/Canvas;Ljava/lang/String;FFFIFZ)V
 
-    .line 440
+    .line 458
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
     sget-object v3, Landroid/graphics/Typeface;->DEFAULT_BOLD:Landroid/graphics/Typeface;
 
     invoke-virtual {v0, v3}, Landroid/graphics/Paint;->setTypeface(Landroid/graphics/Typeface;)Landroid/graphics/Typeface;
 
-    .line 441
+    .line 459
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
     const/high16 v3, 0x41e80000    # 29.0f
 
     invoke-virtual {v0, v3}, Landroid/graphics/Paint;->setTextSize(F)V
 
-    .line 442
+    .line 460
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
     invoke-virtual {v0, v1}, Landroid/graphics/Paint;->measureText(Ljava/lang/String;)F
@@ -1043,14 +1043,14 @@
 
     add-float v9, v0, v1
 
-    .line 443
+    .line 461
     const/16 v0, 0xfa0
 
     if-ne v8, v0, :cond_194
 
     const-string v1, ""
 
-    .line 444
+    .line 462
     :goto_110
     invoke-virtual {v1}, Ljava/lang/String;->length()I
 
@@ -1068,7 +1068,7 @@
 
     if-lez v0, :cond_a
 
-    .line 445
+    .line 463
     const/high16 v0, 0x42100000    # 36.0f
 
     add-float v3, v11, v0
@@ -1091,19 +1091,19 @@
 
     goto/16 :goto_a
 
-    .line 422
+    .line 440
     :cond_132
     const v0, -0xdefc074
 
     goto/16 :goto_43
 
-    .line 430
+    .line 448
     :cond_137
     const/4 v0, -0x1
 
     goto/16 :goto_87
 
-    .line 431
+    .line 449
     :cond_13a
     new-instance v2, Ljava/lang/StringBuilder;
 
@@ -1183,7 +1183,7 @@
 
     goto :goto_16a
 
-    .line 436
+    .line 454
     :cond_188
     if-ltz v9, :cond_190
 
@@ -1198,7 +1198,7 @@
 
     goto/16 :goto_dc
 
-    .line 443
+    .line 461
     :cond_194
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->name:Ljava/lang/String;
 
@@ -1224,23 +1224,23 @@
     .registers 7
 
     .prologue
-    .line 383
+    .line 401
     if-gez p0, :cond_5
 
-    .line 384
+    .line 402
     const-string v0, ""
 
-    .line 389
+    .line 407
     :goto_4
     return-object v0
 
-    .line 386
+    .line 404
     :cond_5
     const/16 v0, 0x3e8
 
     if-ge p0, v0, :cond_25
 
-    .line 387
+    .line 405
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -1270,7 +1270,7 @@
 
     goto :goto_4
 
-    .line 389
+    .line 407
     :cond_25
     const v0, 0x186a0
 
@@ -1326,6 +1326,131 @@
     move-result-object v0
 
     goto :goto_4
+.end method
+
+.method static fill([DLjava/lang/String;)[D
+    .registers 11
+
+    .prologue
+    const/4 v8, 0x4
+
+    const/4 v1, 0x0
+
+    const-wide/high16 v4, 0x7ff8000000000000L    # Double.NaN
+
+    .line 384
+    invoke-static {p1}, Lcom/gen5w/launcher/render/KmGuide;->tyres(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    .line 385
+    if-nez v0, :cond_1c
+
+    new-array v0, v1, [Ljava/lang/String;
+
+    .line 386
+    :goto_c
+    array-length v2, v0
+
+    if-ne v2, v8, :cond_58
+
+    if-ge v1, v8, :cond_58
+
+    .line 387
+    aget-wide v2, p0, v1
+
+    aget-wide v6, p0, v1
+
+    cmpl-double v2, v2, v6
+
+    if-nez v2, :cond_23
+
+    .line 386
+    :goto_19
+    add-int/lit8 v1, v1, 0x1
+
+    goto :goto_c
+
+    .line 385
+    :cond_1c
+    const-string v2, "/"
+
+    invoke-virtual {v0, v2}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
+
+    move-result-object v0
+
+    goto :goto_c
+
+    .line 391
+    :cond_23
+    :try_start_23
+    aget-object v2, v0, v1
+
+    invoke-virtual {v2}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v2}, Ljava/lang/Double;->parseDouble(Ljava/lang/String;)D
+
+    move-result-wide v2
+
+    .line 392
+    const-wide/high16 v6, 0x4014000000000000L    # 5.0
+
+    cmpl-double v6, v2, v6
+
+    if-ltz v6, :cond_40
+
+    const-wide/high16 v6, 0x4054000000000000L    # 80.0
+
+    cmpg-double v6, v2, v6
+
+    if-gtz v6, :cond_40
+
+    :goto_39
+    aput-wide v2, p0, v1
+    :try_end_3b
+    .catch Ljava/lang/NumberFormatException; {:try_start_23 .. :try_end_3b} :catch_3c
+
+    goto :goto_19
+
+    .line 393
+    :catch_3c
+    move-exception v2
+
+    .line 394
+    aput-wide v4, p0, v1
+
+    goto :goto_19
+
+    .line 392
+    :cond_40
+    const-wide/high16 v6, 0x4059000000000000L    # 100.0
+
+    cmpl-double v6, v2, v6
+
+    if-ltz v6, :cond_56
+
+    const-wide v6, 0x407e300000000000L    # 483.0
+
+    cmpg-double v6, v2, v6
+
+    if-gtz v6, :cond_56
+
+    const-wide v6, 0x401b947ae147ae14L    # 6.895
+
+    div-double/2addr v2, v6
+
+    goto :goto_39
+
+    :cond_56
+    move-wide v2, v4
+
+    goto :goto_39
+
+    .line 397
+    :cond_58
+    return-object p0
 .end method
 
 .method private static follow(Ljava/lang/Thread;)V
@@ -2304,7 +2429,7 @@
     .registers 3
 
     .prologue
-    .line 401
+    .line 419
     invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
 
     move-result-wide v0
@@ -2609,7 +2734,7 @@
     .registers 1
 
     .prologue
-    .line 406
+    .line 424
     sget v0, Lcom/gen5w/launcher/render/KmGuide;->left:I
 
     return v0
@@ -2630,7 +2755,7 @@
     .end annotation
 
     .prologue
-    .line 394
+    .line 412
     invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
 
     move-result-wide v0
@@ -2641,7 +2766,7 @@
 
     if-eqz v0, :cond_29
 
-    .line 395
+    .line 413
     new-instance v0, Landroid/graphics/RectF;
 
     const/4 v1, 0x0
@@ -2676,7 +2801,7 @@
 
     invoke-interface {p0, v0}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 397
+    .line 415
     :cond_29
     return-void
 .end method
@@ -2935,7 +3060,7 @@
 
     const v6, 0x3f3851ec    # 0.72f
 
-    .line 455
+    .line 473
     sget-object v1, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
     if-eqz p7, :cond_5f
@@ -2945,36 +3070,36 @@
     :goto_a
     invoke-virtual {v1, v0}, Landroid/graphics/Paint;->setTypeface(Landroid/graphics/Typeface;)Landroid/graphics/Typeface;
 
-    .line 456
+    .line 474
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
     invoke-virtual {v0, p4}, Landroid/graphics/Paint;->setTextSize(F)V
 
-    .line 457
+    .line 475
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
     invoke-virtual {v0, p5}, Landroid/graphics/Paint;->setColor(I)V
 
-    .line 458
+    .line 476
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
     invoke-virtual {v0, p1}, Landroid/graphics/Paint;->measureText(Ljava/lang/String;)F
 
     move-result v0
 
-    .line 459
+    .line 477
     cmpl-float v1, v0, p6
 
     if-lez v1, :cond_59
 
-    .line 460
+    .line 478
     mul-float v1, v0, v6
 
     cmpl-float v1, v1, p6
 
     if-lez v1, :cond_4d
 
-    .line 461
+    .line 479
     new-instance v1, Ljava/lang/StringBuilder;
 
     invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
@@ -3015,7 +3140,7 @@
 
     move-result-object p1
 
-    .line 463
+    .line 481
     :cond_4d
     sget-object v1, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
@@ -3029,16 +3154,16 @@
 
     invoke-virtual {v1, v0}, Landroid/graphics/Paint;->setTextSize(F)V
 
-    .line 465
+    .line 483
     :cond_59
     sget-object v0, Lcom/gen5w/launcher/render/KmGuide;->P:Landroid/graphics/Paint;
 
     invoke-virtual {p0, p1, p2, p3, v0}, Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V
 
-    .line 466
+    .line 484
     return-void
 
-    .line 455
+    .line 473
     :cond_5f
     sget-object v0, Landroid/graphics/Typeface;->DEFAULT:Landroid/graphics/Typeface;
 
@@ -3309,7 +3434,7 @@
     .registers 2
 
     .prologue
-    .line 450
+    .line 468
     const/16 v0, 0x3e8
 
     if-eq p0, v0, :cond_8
@@ -3363,7 +3488,7 @@
 
     goto :goto_a
 
-    .line 451
+    .line 469
     :cond_2a
     const/16 v0, 0x32
 

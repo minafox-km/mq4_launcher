@@ -13,11 +13,11 @@
 
 
 # static fields
-.field static final ACTION_CMD:Ljava/lang/String; = "com.mq4.sidewidget.ENGINE_CMD"
+.field static final ACTION_CMD:Ljava/lang/String; = "km.mq4.side.ENGINE_CMD"
 
-.field static final ACTION_QUERY:Ljava/lang/String; = "com.mq4.sidewidget.ENGINE_QUERY"
+.field static final ACTION_QUERY:Ljava/lang/String; = "km.mq4.side.ENGINE_QUERY"
 
-.field static final ACTION_STATE:Ljava/lang/String; = "com.mq4.sidewidget.ENGINE_STATE"
+.field static final ACTION_STATE:Ljava/lang/String; = "km.mq4.side.ENGINE_STATE"
 
 
 # direct methods
@@ -36,7 +36,7 @@
     .line 31
     new-instance v0, Landroid/content/Intent;
 
-    const-string v1, "com.mq4.sidewidget.ENGINE_QUERY"
+    const-string v1, "km.mq4.side.ENGINE_QUERY"
 
     invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
 
@@ -51,7 +51,7 @@
     .line 35
     new-instance v0, Landroid/content/Intent;
 
-    const-string v1, "com.mq4.sidewidget.ENGINE_CMD"
+    const-string v1, "km.mq4.side.ENGINE_CMD"
 
     invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
 
@@ -70,7 +70,7 @@
     .line 39
     new-instance v0, Landroid/content/Intent;
 
-    const-string v1, "com.mq4.sidewidget.ENGINE_CMD"
+    const-string v1, "km.mq4.side.ENGINE_CMD"
 
     invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
 
@@ -89,7 +89,7 @@
     .line 43
     new-instance v0, Landroid/content/Intent;
 
-    const-string v1, "com.mq4.sidewidget.ENGINE_CMD"
+    const-string v1, "km.mq4.side.ENGINE_CMD"
 
     invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
 

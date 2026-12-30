@@ -2412,7 +2412,7 @@
 
     if-nez v1, :cond_2c
 
-    const-string v1, "com.mq4.sidewidget"
+    const-string v1, "km.mq4.side"
 
     invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 

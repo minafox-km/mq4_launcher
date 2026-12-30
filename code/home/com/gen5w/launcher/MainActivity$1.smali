@@ -49,7 +49,7 @@
     .line 107
     iget-object v0, p0, Lcom/gen5w/launcher/MainActivity$1;->this$0:Lcom/gen5w/launcher/MainActivity;
 
-    const-string v2, "\uc0ac\uc774\ub4dc \ub7f0\ucc98\uac00 \ud544\uc694\ud574\uc694"
+    const-string v2, "\uc0ac\uc774\ub4dc \ud328\ub110\uc774 \ud544\uc694\ud574\uc694"
 
     invoke-static {v0, v2, v1}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
 
